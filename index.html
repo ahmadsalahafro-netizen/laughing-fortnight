@@ -1,0 +1,2105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>تطبيقي النهائي - إدارة الطرود</title>
+  <link id="pwa-manifest-link" rel="manifest" href="">
+  <link id="pwa-apple-icon" rel="apple-touch-icon" href="">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, "Droid Arabic Kufi", Arial, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 5.8rem;
+      line-height: 1.5;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    button:active { transform: scale(0.98); }
+    input, select, textarea {
+      width: 100%;
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.75rem;
+      padding: 0.55rem 0.8rem;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input[type="checkbox"] { width: auto; }
+    input:focus, select:focus, textarea:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+    .hidden { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .dir-ltr { direction: ltr; text-align: left; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    /* الهيدر */
+    .app-header {
+      background-color: #0f172a;
+      color: #ffffff;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+    }
+    .container { max-width: 880px; width: 100%; margin: 0 auto; padding-left: 0.85rem; padding-right: 0.85rem; }
+    .header-top {
+      padding-top: 0.65rem;
+      padding-bottom: 0.65rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .brand-box { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
+    .brand-icon {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      padding: 0.45rem;
+      border-radius: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-icon svg { width: 22px; height: 22px; color: #ffffff; }
+    .brand-title { font-size: 1rem; font-weight: 800; line-height: 1.2; }
+    .brand-sub { font-size: 0.7rem; color: #cbd5e1; }
+    .header-actions { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
+    .hdr-btn {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.38rem 0.58rem;
+      border-radius: 0.55rem;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      white-space: nowrap;
+    }
+    .hdr-btn-ai { background-color: #7c3aed; }
+    .hdr-btn-ai.ready { background-color: #6d28d9; box-shadow: 0 0 0 1px #c4b5fd; }
+    .hdr-btn-install { background-color: #d97706; }
+    .hdr-btn-wa { background-color: #059669; }
+    .hdr-btn-save { background-color: #2563eb; }
+    .hdr-btn-load { background-color: #334155; cursor: pointer; }
+
+    /* الإحصائيات */
+    .stats-bar { background-color: #1e293b; border-top: 1px solid rgba(71, 85, 105, 0.7); padding-top: 0.55rem; padding-bottom: 0.55rem; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; text-align: center; }
+    .stat-box { background-color: rgba(15, 23, 42, 0.78); border: 1px solid rgba(71, 85, 105, 0.6); border-radius: 0.75rem; padding: 0.4rem 0.3rem; }
+    .stat-label { font-size: 0.68rem; font-weight: 700; color: #94a3b8; }
+    .stat-label.blue { color: #93c5fd; }
+    .stat-label.amber { color: #fcd34d; }
+    .stat-val { font-size: 1.15rem; font-weight: 800; color: #ffffff; margin-top: 0.1rem; }
+    .stat-val.blue { color: #60a5fa; }
+    .stat-val.amber { color: #fbbf24; }
+
+    /* المحتوى */
+    .main-content { flex: 1; padding-top: 0.9rem; }
+    .section-stack { display: flex; flex-direction: column; gap: 0.85rem; }
+    .card { background-color: #ffffff; border-radius: 1rem; padding: 0.95rem; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05); }
+    .card-dark { background-color: #0f172a; color: #ffffff; border-radius: 1rem; padding: 0.95rem; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12); }
+    .card-amber { background-color: #ffffff; border-radius: 1rem; padding: 0.95rem; border: 1px solid #fcd34d; }
+    .card-info { background-color: #eff6ff; border: 1px solid #bfdbfe; border-radius: 1rem; padding: 0.9rem; color: #172554; font-size: 0.8rem; }
+    .card-info ol { padding-right: 1.2rem; margin-top: 0.4rem; display: flex; flex-direction: column; gap: 0.35rem; }
+    .sec-title { font-size: 0.95rem; font-weight: 800; color: #1e293b; }
+    .sec-sub { font-size: 0.74rem; color: #64748b; margin-top: 0.15rem; }
+
+    /* لوحة التحكم */
+    .home-grid { display: grid; grid-template-columns: 1fr; gap: 0.7rem; margin-top: 0.65rem; }
+    @media (min-width: 560px) { .home-grid { grid-template-columns: repeat(2, 1fr); } }
+    .dash-btn { display: flex; align-items: center; gap: 0.85rem; padding: 0.95rem; border-radius: 1rem; color: #ffffff; text-align: right; box-shadow: 0 2px 5px rgba(15, 23, 42, 0.1); }
+    .dash-btn-blue { background-color: #1e3a8a; }
+    .dash-btn-emerald { background-color: #047857; }
+    .dash-btn-slate { background-color: #1e293b; }
+    .dash-btn-indigo { background-color: #312e81; }
+    .dash-btn-teal { background-color: #0f766e; }
+    .dash-icon { background-color: rgba(255, 255, 255, 0.14); padding: 0.65rem; border-radius: 0.8rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .dash-icon svg { width: 24px; height: 24px; }
+    .dash-title { font-size: 0.95rem; font-weight: 800; }
+    .dash-desc { font-size: 0.72rem; opacity: 0.86; margin-top: 0.15rem; }
+
+    /* الأزرار والشارات */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; padding: 0.55rem 0.9rem; border-radius: 0.75rem; font-size: 0.8rem; font-weight: 700; transition: opacity 0.15s ease; }
+    .btn:hover { opacity: 0.92; }
+    .btn-sm { padding: 0.36rem 0.65rem; font-size: 0.72rem; border-radius: 0.6rem; }
+    .btn-xs { padding: 0.25rem 0.5rem; font-size: 0.68rem; border-radius: 0.5rem; }
+    .btn-full { width: 100%; }
+    .btn-primary { background-color: #1e3a8a; color: #ffffff; }
+    .btn-blue { background-color: #2563eb; color: #ffffff; }
+    .btn-emerald { background-color: #047857; color: #ffffff; }
+    .btn-green { background-color: #059669; color: #ffffff; }
+    .btn-teal { background-color: #0f766e; color: #ffffff; }
+    .btn-amber { background-color: #f59e0b; color: #0f172a; }
+    .btn-orange { background-color: #ea580c; color: #ffffff; }
+    .btn-purple { background-color: #7c3aed; color: #ffffff; }
+    .btn-fuchsia { background-color: #a21caf; color: #ffffff; }
+    .btn-indigo { background-color: #4338ca; color: #ffffff; }
+    .btn-danger { background-color: #dc2626; color: #ffffff; }
+    .btn-dark { background-color: #1e293b; color: #ffffff; }
+    .btn-light { background-color: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+    .btn-soft-red { background-color: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .btn-soft-fuchsia { background-color: #fdf4ff; color: #86198f; border: 1px solid #f0abfc; }
+    .btn-soft-blue { background-color: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+    .btn-soft-emerald { background-color: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+
+    .badge { display: inline-flex; align-items: center; padding: 0.15rem 0.5rem; border-radius: 999px; font-size: 0.68rem; font-weight: 800; }
+    .badge-amber { background-color: #fef3c7; color: #78350f; }
+    .badge-emerald { background-color: #d1fae5; color: #064e3b; }
+    .badge-blue { background-color: #dbeafe; color: #1e3a8a; }
+    .badge-purple { background-color: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe; }
+    .badge-count { background-color: rgba(0, 0, 0, 0.25); color: #ffffff; padding: 0.05rem 0.4rem; border-radius: 999px; font-size: 0.64rem; }
+
+    /* الشبكات والشركات */
+    .form-grid-2 { display: grid; grid-template-columns: 1fr; gap: 0.55rem; }
+    @media (min-width: 540px) { .form-grid-2 { grid-template-columns: 1fr 1fr; } }
+    .form-grid-3 { display: grid; grid-template-columns: 1fr; gap: 0.55rem; }
+    @media (min-width: 580px) { .form-grid-3 { grid-template-columns: repeat(3, 1fr); } }
+    .company-card { padding: 0.75rem; border-radius: 0.85rem; border: 1px solid #e2e8f0; background-color: #f8fafc; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; cursor: pointer; }
+    .company-card.selected { background-color: #eff6ff; border-color: #2563eb; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.12); }
+
+    /* المراجعة المعلقة */
+    .pending-card { padding: 0.85rem; border-radius: 0.9rem; border: 1px solid #fcd34d; background-color: #fffbeb; display: flex; flex-direction: column; gap: 0.6rem; }
+    .pending-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; }
+    .thumb-img { width: 64px; height: 64px; object-fit: cover; border-radius: 0.75rem; border: 1px solid #cbd5e1; cursor: pointer; flex-shrink: 0; }
+    .no-thumb { width: 56px; height: 56px; border-radius: 0.75rem; background-color: #e2e8f0; color: #475569; font-size: 0.68rem; font-weight: 700; display: flex; align-items: center; justify-content: center; text-align: center; flex-shrink: 0; }
+    .sender-box { background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 0.75rem; padding: 0.55rem; display: flex; flex-direction: column; gap: 0.45rem; }
+
+    /* السلال */
+    .baskets-bar-wrap { background-color: #ffffff; border-radius: 1rem; padding: 0.65rem; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05); display: flex; flex-direction: column; gap: 0.55rem; }
+    .baskets-strip { display: flex; align-items: center; gap: 0.45rem; overflow-x: auto; padding-bottom: 0.25rem; }
+    .basket-pill { flex-shrink: 0; padding: 0.48rem 0.75rem; border-radius: 0.75rem; font-size: 0.78rem; font-weight: 800; display: inline-flex; align-items: center; gap: 0.4rem; border: 1px solid #cbd5e1; background-color: #f8fafc; color: #1e293b; white-space: nowrap; }
+    .basket-pill.active { background-color: #0f172a; color: #ffffff; border-color: #0f172a; }
+    .basket-pill-count { padding: 0.1rem 0.45rem; border-radius: 999px; font-size: 0.68rem; font-weight: 800; background-color: #d1fae5; color: #064e3b; }
+    .basket-pill.active .basket-pill-count { background-color: #10b981; color: #022c22; }
+    .baskets-bar-footer { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding-top: 0.45rem; border-top: 1px solid #f1f5f9; }
+    .basket-card { background-color: #ffffff; border-radius: 1rem; border: 1px solid #cbd5e1; overflow: hidden; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06); }
+    .basket-header { background-color: #0f172a; color: #ffffff; padding: 0.75rem 0.9rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+    .basket-order-item { padding: 0.85rem; border-bottom: 1px solid #f1f5f9; display: flex; flex-direction: column; gap: 0.5rem; }
+    .basket-order-item:last-child { border-bottom: none; }
+
+    /* التبويبات والجدول */
+    .subtabs-grid { background-color: #ffffff; border-radius: 1rem; padding: 0.4rem; border: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35rem; }
+    .subtab-btn { padding: 0.5rem 0.35rem; border-radius: 0.75rem; font-size: 0.74rem; font-weight: 800; background-color: #f1f5f9; color: #334155; text-align: center; }
+    .subtab-btn.active { background-color: #0f172a; color: #ffffff; }
+    .table-wrap { background-color: #ffffff; border-radius: 1rem; border: 1px solid #e2e8f0; overflow: hidden; }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: right; min-width: 1020px; }
+    thead th { background-color: #0f172a; color: #ffffff; font-size: 0.74rem; font-weight: 700; padding: 0.65rem 0.65rem; white-space: nowrap; }
+    tbody td { padding: 0.65rem; border-bottom: 1px solid #e2e8f0; vertical-align: top; font-size: 0.78rem; }
+    tbody tr:hover { background-color: #f8fafc; }
+
+    /* الحالات */
+    .st-working { background-color: #dbeafe; color: #1e3a8a; border-color: #93c5fd; }
+    .st-delivered { background-color: #d1fae5; color: #064e3b; border-color: #6ee7b7; }
+    .st-partial { background-color: #fef3c7; color: #78350f; border-color: #fcd34d; }
+    .st-refusal-ship { background-color: #ffedd5; color: #7c2d12; border-color: #fdba74; }
+    .st-refusal-both { background-color: #fee2e2; color: #7f1d1d; border-color: #f87171; }
+    .st-returned { background-color: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+    .st-postponed { background-color: #f3e8ff; color: #581c87; border-color: #d8b4fe; }
+    .st-cancelled { background-color: #ffe4e6; color: #881337; border-color: #fda4af; }
+
+    .ct-default { background-color: #f8fafc; color: #334155; border-color: #cbd5e1; }
+    .ct-success { background-color: #ecfdf5; color: #065f46; border-color: #6ee7b7; }
+    .ct-danger { background-color: #fee2e2; color: #7f1d1d; border-color: #f87171; }
+    .ct-warn { background-color: #fffbeb; color: #78350f; border-color: #fcd34d; }
+
+    .extra-note-box { background-color: #fdf4ff; border: 1px solid #f0abfc; color: #86198f; border-radius: 0.55rem; padding: 0.3rem 0.5rem; font-size: 0.72rem; font-weight: 700; margin-top: 0.25rem; }
+    .field-photo-badge { display: inline-flex; align-items: center; gap: 0.25rem; background-color: #f3e8ff; border: 1px solid #c084fc; color: #6b21a8; border-radius: 0.5rem; padding: 0.18rem 0.45rem; font-size: 0.68rem; font-weight: 800; cursor: pointer; margin-top: 0.25rem; }
+
+    /* شريط التنقل السفلي (5 بنود) */
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background-color: #ffffff; border-top: 1px solid #cbd5e1; box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.08); z-index: 30; }
+    .nav-grid { max-width: 880px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); }
+    .nav-btn { padding: 0.5rem 0.15rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.2rem; color: #475569; font-size: 0.66rem; font-weight: 700; border-top: 3px solid transparent; }
+    .nav-btn svg { width: 19px; height: 19px; }
+    .nav-btn.tab-active { color: #1e3a8a; border-top-color: #1e3a8a; background-color: #eff6ff; }
+
+    /* النوافذ المنبثقة */
+    .modal-backdrop { position: fixed; inset: 0; background-color: rgba(15, 23, 42, 0.68); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 0.9rem; }
+    .modal-box { background-color: #ffffff; border-radius: 1.1rem; max-width: 480px; width: 100%; padding: 1.1rem; box-shadow: 0 20px 35px rgba(15, 23, 42, 0.28); max-height: 88vh; overflow-y: auto; display: flex; flex-direction: column; gap: 0.7rem; }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #f1f5f9; padding-bottom: 0.5rem; }
+    .modal-footer { display: flex; align-items: center; justify-content: flex-end; gap: 0.45rem; padding-top: 0.45rem; border-top: 1px solid #f1f5f9; }
+
+    .toast-box { position: fixed; top: 4.5rem; left: 50%; transform: translateX(-50%); background-color: #0f172a; color: #ffffff; font-size: 0.78rem; font-weight: 700; padding: 0.55rem 1rem; border-radius: 999px; box-shadow: 0 8px 20px rgba(15, 23, 42, 0.3); z-index: 60; max-width: 90vw; text-align: center; }
+
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+    .flex-wrap-gap { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .mt-3 { margin-top: 0.75rem; }
+    .text-xs { font-size: 0.75rem; }
+    .text-sm { font-size: 0.85rem; }
+    .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
+    .text-muted { color: #64748b; }
+    .text-center { text-align: center; }
+    .empty-box { padding: 1.5rem 1rem; text-align: center; color: #64748b; font-size: 0.78rem; background-color: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 0.85rem; }
+    .wa-report-preview { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 0.75rem; padding: 0.75rem; font-size: 0.78rem; white-space: pre-wrap; max-height: 280px; overflow-y: auto; line-height: 1.6; }
+  </style>
+</head>
+<body>
+
+  <!-- الهيدر -->
+  <header class="app-header">
+    <div class="container header-top">
+      <div class="brand-box">
+        <div class="brand-icon">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">تطبيقي النهائي</h1>
+          <p class="brand-sub">إدارة الطرود الميدانية والمكتبية</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="ai-header-btn" onclick="openAiSettingsModal()" title="إعدادات قراءة البوليصات بالذكاء الاصطناعي" class="hdr-btn hdr-btn-ai">✨ AI</button>
+        <button type="button" id="install-app-btn" onclick="triggerPwaInstall()" title="تثبيت التطبيق كأيقونة مستقلة" class="hdr-btn hdr-btn-install">📲 تثبيت</button>
+        <button type="button" onclick="openWaTemplatesModal()" title="إدارة قوالب رسائل الواتس" class="hdr-btn hdr-btn-wa">💬 الواتس</button>
+        <button type="button" onclick="exportBackupData()" title="حفظ نسخة احتياطية" class="hdr-btn hdr-btn-save">💾 حفظ</button>
+        <label title="استرجاع نسخة احتياطية" class="hdr-btn hdr-btn-load">
+          📂 استرجاع
+          <input type="file" accept=".json" onchange="importBackupData(event)" class="hidden">
+        </label>
+      </div>
+    </div>
+
+    <div class="stats-bar">
+      <div class="container stats-grid">
+        <div class="stat-box"><div class="stat-label">قيد العمل</div><div id="stat-total" class="stat-val">0</div></div>
+        <div class="stat-box"><div class="stat-label blue">داخل السلال</div><div id="stat-in-baskets" class="stat-val blue">0</div></div>
+        <div class="stat-box"><div class="stat-label amber">غير مُسكّنة</div><div id="stat-unassigned" class="stat-val amber">0</div></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+
+    <!-- 1. الرئيسية -->
+    <section id="view-home" class="section-stack">
+      <div class="card">
+        <h2 class="sec-title">لوحة التحكم السريعة</h2>
+        <div class="home-grid">
+          <button type="button" onclick="switchTab('entry')" class="dash-btn dash-btn-blue">
+            <div class="dash-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg></div>
+            <div><div class="dash-title">الشركات واستلام الطرود</div><div class="dash-desc">إضافة شركة، حذفها، واستلام الصور</div></div>
+          </button>
+          <button type="button" onclick="switchTab('baskets')" class="dash-btn dash-btn-emerald">
+            <div class="dash-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg></div>
+            <div><div class="dash-title">السلال وخط السير</div><div class="dash-desc">تصفح السلال وإدارة التوصيل الميداني</div></div>
+          </button>
+          <button type="button" onclick="switchTab('orders')" class="dash-btn dash-btn-slate">
+            <div class="dash-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg></div>
+            <div><div class="dash-title">جدول الأوردرات العام</div><div class="dash-desc">قيد العمل، المنتهية، البوليصات، والتقارير</div></div>
+          </button>
+          <button type="button" onclick="switchTab('reports')" class="dash-btn dash-btn-indigo">
+            <div class="dash-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div>
+            <div><div class="dash-title">الحسابات وتصفية PDF/Excel</div><div class="dash-desc">حساب العمولات والتصدير مع الملاحظات</div></div>
+          </button>
+          <button type="button" onclick="switchTab('company-reports')" class="dash-btn dash-btn-teal" style="grid-column: 1 / -1;">
+            <div class="dash-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div>
+            <div><div class="dash-title">تقارير الشركات (واتساب مجمّع / Excel / PDF بالصور)</div><div class="dash-desc">إرسال حالة الأوردرات للشركات حسب الفلاتر (تسليمات، مرتجع، رفض ورفض، رفض ودفع شحن)</div></div>
+          </button>
+        </div>
+      </div>
+
+      <div class="card-info">
+        <div class="font-extrabold">💡 دورة العمل المعتمدة:</div>
+        <ol>
+          <li>ادخل على <strong>الشركات واستلام الطرود</strong>، أضف الشركة ورقمها ثم افتحها لاستلام صور الأوردرات بالكاميرا أو من الواتس أو ملف Excel/CSV.</li>
+          <li>راجع الصور المستلمة وأكمل بياناتها (يدوياً أو بالـ AI) ثم اضغط <strong>اعتماد لساحة العمل</strong>، ويمكنك إضافة أو تحسين صورة البوليصة أو صورة ميدانية أرجوانية في أي وقت.</li>
+          <li>استخدم <strong>التقارير</strong> لإرسال تقارير واتساب مجمّعة (بدون صور) أو تصدير Excel/PDF مع الصور حسب الفلاتر.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 2. الشركات واستلام الطرود -->
+    <section id="view-entry" class="hidden section-stack">
+      <div class="card">
+        <h2 class="sec-title">🏢 إضافة شركة جديدة</h2>
+        <form onsubmit="handleAddCompany(event)" class="form-grid-2 mt-2">
+          <input type="text" id="company-name-input" placeholder="اسم الشركة (مثال: الراية، فاستر...) *" required>
+          <input type="tel" id="company-phone-input" placeholder="رقم تليفون الشركة (اختياري)" class="dir-ltr">
+          <button type="submit" class="btn btn-primary btn-full" style="grid-column: 1 / -1;">+ إضافة الشركة</button>
+        </form>
+
+        <div class="mt-3">
+          <div class="text-xs font-bold text-muted">اختر الشركة لبدء استلام ومراجعة طرودها:</div>
+          <div id="companies-list" class="form-grid-2 mt-2"></div>
+        </div>
+      </div>
+
+      <div id="company-workspace" class="hidden section-stack">
+        <div class="card-dark">
+          <div class="flex-between" style="border-bottom: 1px solid #334155; padding-bottom: 0.65rem; margin-bottom: 0.65rem;">
+            <div>
+              <span class="text-xs font-bold" style="color: #93c5fd;">الشركة النشطة حالياً</span>
+              <h3 id="active-company-title" style="font-size: 1.05rem; font-weight: 800;"></h3>
+              <div id="active-company-phone-label" class="text-xs" style="color: #cbd5e1;"></div>
+            </div>
+            <div class="flex-wrap-gap">
+              <button type="button" onclick="openEditCompanyModal()" class="btn btn-sm btn-blue">✏️ تعديل الشركة</button>
+              <button type="button" onclick="confirmDeleteActiveCompany()" class="btn btn-sm btn-danger">🗑️ حذف الشركة</button>
+              <button type="button" onclick="closeCompanyWorkspace()" class="btn btn-sm btn-dark" style="border: 1px solid #475569;">إغلاق</button>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <button type="button" onclick="openLiveCameraModal()" class="btn btn-green">📷 التقاط صورة بالكاميرا</button>
+            <input type="file" id="fallback-camera-input" accept="image/*" capture="environment" onchange="handleImageIntake(event)" class="hidden">
+            <label class="btn btn-blue" style="cursor: pointer;">
+              🖼️ استدعاء صور (واتس / معرض جماعي)
+              <input type="file" accept="image/*" multiple onchange="handleImageIntake(event)" class="hidden">
+            </label>
+          </div>
+
+          <div class="text-center mt-2 flex-wrap-gap" style="justify-content: center;">
+            <button type="button" onclick="document.getElementById('fallback-camera-input').click()" class="text-xs font-bold" style="color: #6ee7b7; text-decoration: underline;">📸 فتح كاميرا الهاتف مباشرة (احتياطي)</button>
+            <span style="color: #64748b;">•</span>
+            <button type="button" onclick="addBlankPendingOrder()" class="text-xs" style="color: #cbd5e1; text-decoration: underline;">+ إضافة خانة أوردر يدوية بدون صورة</button>
+            <span style="color: #64748b;">•</span>
+            <button type="button" onclick="openSpreadsheetImportModal()" class="text-xs font-bold" style="color: #5eead4; text-decoration: underline;">📊 استيراد أوردرات من Excel / CSV</button>
+          </div>
+        </div>
+
+        <div class="card-amber section-stack">
+          <div class="flex-between" style="border-bottom: 1px solid #f1f5f9; padding-bottom: 0.55rem;">
+            <div>
+              <h3 class="sec-title" style="color: #78350f;">⏳ أوردرات بانتظار المراجعة <span id="pending-review-count" class="badge badge-amber">0</span></h3>
+              <p class="sec-sub">لن تظهر هذه الطرود في ساحة العمل أو السلال إلا بعد مراجعتها واعتمادها</p>
+            </div>
+            <button type="button" id="ai-batch-btn" onclick="runAiBatchExtractionForCompany()" class="btn btn-sm btn-purple">✨ قراءة الكل بالـ AI</button>
+          </div>
+          <div id="pending-review-list" class="section-stack"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. السلال -->
+    <section id="view-baskets" class="hidden section-stack">
+      <div class="card flex-between" style="flex-wrap: wrap;">
+        <div>
+          <h2 class="sec-title">🧺 السلال وخطوط السير الميدانية</h2>
+          <p class="sec-sub">اختر سلة من الشريط لعرضها منفردة، أو اضغط «كل السلال» لعرض الجميع</p>
+        </div>
+        <button type="button" onclick="openNewBasketModal()" class="btn btn-emerald">+ إضافة سلة جديدة</button>
+      </div>
+
+      <div id="baskets-horizontal-bar-wrap" class="hidden baskets-bar-wrap">
+        <div id="baskets-horizontal-strip" class="baskets-strip no-scrollbar"></div>
+        <div class="baskets-bar-footer">
+          <button type="button" id="toggle-all-baskets-btn" onclick="toggleAllBasketsMode()" class="btn btn-sm btn-soft-blue">
+            <span>📋</span><span id="toggle-all-baskets-label">كل السلال</span>
+          </button>
+          <div id="active-basket-mode-badge" class="text-xs font-bold text-muted"></div>
+        </div>
+      </div>
+      <div id="baskets-container" class="section-stack"></div>
+    </section>
+
+    <!-- 4. جدول الأوردرات العام -->
+    <section id="view-orders" class="hidden section-stack">
+      <div class="subtabs-grid">
+        <button type="button" id="orders-subtab-working" onclick="setOrdersSubTab('working')" class="subtab-btn active">🚚 قيد العمل (<span id="count-subtab-working">0</span>)</button>
+        <button type="button" id="orders-subtab-delivered" onclick="setOrdersSubTab('delivered')" class="subtab-btn">📁 منتهية (<span id="count-subtab-delivered">0</span>)</button>
+        <button type="button" id="orders-subtab-review" onclick="setOrdersSubTab('review')" class="subtab-btn">⏳ مراجعة (<span id="count-subtab-review">0</span>)</button>
+      </div>
+
+      <div id="orders-filters-bar" class="card section-stack">
+        <div class="form-grid-2">
+          <input type="text" id="search-orders" oninput="renderOrdersTable()" placeholder="🔍 بحث بالهاتف، الاسم، الشركة، أو المبلغ...">
+          <div class="flex-between">
+            <select id="filter-company" onchange="renderOrdersTable()"><option value="ALL">كل الشركات</option></select>
+            <button type="button" onclick="openSpreadsheetImportModal()" class="btn btn-sm btn-teal" style="white-space: nowrap;">📥 Excel/CSV</button>
+          </div>
+        </div>
+        <div class="form-grid-3">
+          <select id="sort-orders" onchange="renderOrdersTable()">
+            <option value="newest">الترتيب: الأحدث أولاً</option>
+            <option value="oldest">الترتيب: الأقدم أولاً</option>
+            <option value="price_high">السعر: الأعلى للأقل</option>
+            <option value="price_low">السعر: الأقل للأعلى</option>
+          </select>
+          <select id="filter-status" onchange="renderOrdersTable()">
+            <option value="ALL">كل حالات الطرد</option>
+            <option value="قيد العمل">قيد العمل</option>
+            <option value="تسليم كامل">تسليم كامل</option>
+            <option value="تسليم جزئي">تسليم جزئي</option>
+            <option value="رفض + دفع شحن">رفض + دفع شحن</option>
+            <option value="رفض ورفض">رفض ورفض</option>
+            <option value="مرتجع">مرتجع</option>
+            <option value="مؤجل">مؤجل</option>
+            <option value="ملغي">ملغي</option>
+          </select>
+          <select id="filter-contact" onchange="renderOrdersTable()">
+            <option value="ALL">كل حالات التواصل</option>
+            <option value="نجح - منتظر الاستلام">✅ نجح - منتظر الاستلام</option>
+            <option value="نجح - أجّل الأوردر">🕒 نجح - أجّل الأوردر</option>
+            <option value="فشل - لا يرد على الهاتف">📵 فشل - لا يرد على الهاتف</option>
+            <option value="فشل - الهاتف مغلق">📴 فشل - الهاتف مغلق</option>
+            <option value="فشل - لا يرد/لا واتس">💬 فشل - لا يرد/لا واتس</option>
+            <option value="لا يرد على الهاتف أو الواتس">🚫 لا يرد على الهاتف أو الواتس</option>
+            <option value="فشل - بيكنسل">❌ فشل - بيكنسل</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="orders-main-table-card" class="table-wrap">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>الشركة / الراسل</th>
+                <th>البوليصة والصور</th>
+                <th>اسم العميل</th>
+                <th>الهاتف والتواصل</th>
+                <th>العنوان والإضافات</th>
+                <th>قيمة الطرد</th>
+                <th>حالة الطرد</th>
+                <th class="text-center">السلة والحالة</th>
+                
+              </tr>
+            </thead>
+            <tbody id="orders-table-body"></tbody>
+          </table>
+        </div>
+        <div id="empty-orders-msg" class="hidden empty-box" style="border: none; border-radius: 0;">لا توجد أوردرات في هذا التبويب حالياً.</div>
+      </div>
+
+      <div id="orders-review-subview" class="hidden card-amber section-stack">
+        <div class="text-xs font-bold text-muted">الطرود المستلمة بانتظار المراجعة والاعتماد للنزول إلى ساحة العمل:</div>
+        <div id="orders-tab-review-list" class="section-stack"></div>
+      </div>
+    </section>
+
+    <!-- 5. الحسابات وتصفية PDF / Excel -->
+    <section id="view-reports" class="hidden section-stack">
+      <div class="card section-stack">
+        <div>
+          <h2 class="sec-title">📊 كشف حسابات الشركات وتقرير PDF / Excel</h2>
+          <p class="sec-sub">تُحسب حالات (تسليم كامل، تسليم جزئي، رفض + دفع شحن) تلقائياً في العمولة، ويمكنك اختيار احتساب «رفض ورفض»</p>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label class="text-xs font-bold">الشركة المطلوب تصفيتها:</label>
+            <select id="report-company-select" onchange="onReportCompanyChange()" class="mt-1">
+              <option value="ALL">جميع الشركات (ملخص عام)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-bold">قيمة العمولة (ج.م):</label>
+            <input type="number" step="any" min="0" id="report-commission-value" value="0" oninput="onReportCommissionChange()" placeholder="مثال: 50" class="mt-1">
+          </div>
+        </div>
+
+        <label class="flex-wrap-gap" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:0.75rem; padding:0.6rem; cursor:pointer;">
+          <input type="checkbox" id="report-count-refusal-both" onchange="onReportCommissionChange()">
+          <span class="text-xs font-bold">احتساب حالة «رفض ورفض» ضمن العمولة لهذه الشركة</span>
+        </label>
+
+        <div>
+          <label class="text-xs font-bold">ملاحظات التقرير (تظهر في Excel و PDF):</label>
+          <textarea id="report-notes-input" rows="2" placeholder="اكتب أي ملاحظات مالية أو تنبيهات..." class="mt-1"></textarea>
+        </div>
+
+        <div class="form-grid-2">
+          <button type="button" onclick="generateCompanyPdfReport()" class="btn btn-primary btn-full">🖨️ تصدير / طباعة PDF</button>
+          <button type="button" onclick="exportCompanyExcelReport()" class="btn btn-emerald btn-full">📥 تصدير Excel (مع الملاحظات)</button>
+        </div>
+      </div>
+
+      <div id="reports-container" class="section-stack"></div>
+    </section>
+
+    <!-- 6. البند الخامس المستقل: التقارير المرسلة للشركات -->
+    <section id="view-company-reports" class="hidden section-stack">
+      <div class="card section-stack">
+        <div>
+          <h2 class="sec-title">📨 تقارير حالة الأوردرات للشركات</h2>
+          <p class="sec-sub">إرسال حالة الأوردرات للشركة (بعيداً عن الحساب المالي) عبر واتساب نصي مجمّع بدون صور، أو Excel / PDF بالصور</p>
+        </div>
+
+        <div class="form-grid-3">
+          <div>
+            <label class="text-xs font-bold">الشركة:</label>
+            <select id="cr-company" onchange="renderCompanyReportsView()" class="mt-1">
+              <option value="ALL">كل الشركات</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-bold">حالة الطرد:</label>
+            <select id="cr-status" onchange="renderCompanyReportsView()" class="mt-1">
+              <option value="ALL">كل الحالات</option>
+              <option value="قيد العمل">قيد العمل</option>
+              <option value="تسليم كامل">تسليم كامل</option>
+              <option value="تسليم جزئي">تسليم جزئي</option>
+              <option value="رفض + دفع شحن">رفض + دفع شحن</option>
+              <option value="رفض ورفض">رفض ورفض</option>
+              <option value="مرتجع">مرتجع</option>
+              <option value="مؤجل">مؤجل</option>
+              <option value="ملغي">ملغي</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-bold">حالة التواصل:</label>
+            <select id="cr-contact" onchange="renderCompanyReportsView()" class="mt-1">
+              <option value="ALL">كل حالات التواصل</option>
+              <option value="لم يتم التواصل بعد">لم يتم التواصل بعد</option>
+              <option value="نجح - منتظر الاستلام">نجح - منتظر الاستلام</option>
+              <option value="نجح - أجّل الأوردر">نجح - أجّل الأوردر</option>
+              <option value="فشل - لا يرد على الهاتف">فشل - لا يرد على الهاتف</option>
+              <option value="فشل - الهاتف مغلق">فشل - الهاتف مغلق</option>
+              <option value="فشل - لا يرد/لا واتس">فشل - لا يرد/لا واتس</option>
+              <option value="لا يرد على الهاتف أو الواتس">لا يرد على الهاتف أو الواتس</option>
+              <option value="فشل - بيكنسل">فشل - بيكنسل</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex-wrap-gap">
+          <button type="button" onclick="applyCompanyReportPreset('DELIVERED')" class="btn btn-xs btn-soft-emerald">✅ التسليمات (كامل/جزئي/شحن)</button>
+          <button type="button" onclick="applyCompanyReportPreset('مرتجع')" class="btn btn-xs btn-soft-red">↩️ المرتجع</button>
+          <button type="button" onclick="applyCompanyReportPreset('رفض ورفض')" class="btn btn-xs btn-soft-red">🚫 رفض ورفض</button>
+          <button type="button" onclick="applyCompanyReportPreset('رفض + دفع شحن')" class="btn btn-xs btn-soft-blue">💸 رفض ودفع شحن</button>
+          <button type="button" onclick="applyCompanyReportPreset('ALL')" class="btn btn-xs btn-light">الكل</button>
+        </div>
+
+        <label class="flex-wrap-gap" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:0.75rem; padding:0.55rem; cursor:pointer;">
+          <input type="checkbox" id="cr-include-images" checked>
+          <span class="text-xs font-bold">تضمين صور البوليصات / الصور الميدانية في تقرير PDF</span>
+        </label>
+
+        <div class="form-grid-3">
+          <button type="button" onclick="sendCompanyWhatsAppReport()" class="btn btn-green">💬 واتساب مجمّع (بدون صور)</button>
+          <button type="button" onclick="exportCompanyStatusExcel()" class="btn btn-teal">📥 تصدير Excel</button>
+          <button type="button" onclick="exportCompanyStatusPdf()" class="btn btn-indigo">🖨️ تصدير PDF</button>
+        </div>
+      </div>
+
+      <div class="card section-stack">
+        <div class="flex-between">
+          <span class="text-xs font-extrabold">معاينة تقرير الواتساب النصي المجمّع:</span>
+          <button type="button" onclick="copyCompanyWhatsAppReport()" class="btn btn-xs btn-light">📋 نسخ النص</button>
+        </div>
+        <div id="cr-wa-preview" class="wa-report-preview"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- شريط التنقل السفلي (5 بنود) -->
+  <nav class="bottom-nav">
+    <div class="nav-grid">
+      <button type="button" onclick="switchTab('home')" id="nav-home" class="nav-btn tab-active">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span>الرئيسية</span>
+      </button>
+      <button type="button" onclick="switchTab('baskets')" id="nav-baskets" class="nav-btn">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+        <span>السلال</span>
+      </button>
+      <button type="button" onclick="switchTab('orders')" id="nav-orders" class="nav-btn">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        <span>الجدول</span>
+      </button>
+      <button type="button" onclick="switchTab('reports')" id="nav-reports" class="nav-btn">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        <span>الحسابات</span>
+      </button>
+      <button type="button" onclick="switchTab('company-reports')" id="nav-company-reports" class="nav-btn">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        <span>التقارير</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- مدخل خفي لإضافة/تحسين صورة البوليصة أو الصورة الميدانية -->
+  <input type="file" id="order-photo-upload-input" accept="image/*" class="hidden" onchange="handleOrderPhotoUpload(event)">
+
+  <!-- النوافذ المنبثقة -->
+  <div id="modal-confirm-delivery" class="hidden modal-backdrop">
+    <div class="modal-box">
+      <div><span class="badge badge-emerald">✅ تأكيد التسليم الكامل</span><h3 id="confirm-delivery-question" class="sec-title mt-2" style="font-size: 1rem;"></h3><p id="confirm-delivery-sub" class="sec-sub mt-1"></p></div>
+      <div class="modal-footer"><button type="button" onclick="cancelDeliveryConfirmation()" class="btn btn-light">إلغاء</button><button type="button" onclick="confirmFullDelivery()" class="btn btn-emerald">موافق</button></div>
+    </div>
+  </div>
+
+  <div id="modal-refusal-shipping" class="hidden modal-backdrop">
+    <div class="modal-box">
+      <div><h3 class="sec-title" style="color: #7c2d12;">💸 رفض + دفع شحن</h3><p id="refusal-shipping-customer" class="sec-sub"></p></div>
+      <form onsubmit="confirmRefusalShipping(event)" class="section-stack">
+        <div class="flex-between" style="background-color: #f8fafc; padding: 0.55rem; border-radius: 0.7rem; border: 1px solid #e2e8f0; font-size: 0.78rem;"><span class="font-bold text-muted">قيمة الطرد الأصلية:</span><span id="refusal-order-total" class="font-extrabold" style="color: #1e3a8a;"></span></div>
+        <div><label class="text-xs font-bold">قيمة الشحن المدفوع عند الرفض (ج.م) *:</label><input type="number" step="any" min="0" id="refusal-shipping-input" required placeholder="مثال: 40" class="mt-1"></div>
+        <div class="modal-footer"><button type="button" onclick="cancelRefusalShipping()" class="btn btn-light">إلغاء</button><button type="submit" class="btn btn-orange">تأكيد رفض + دفع شحن</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-partial-delivery" class="hidden modal-backdrop">
+    <div class="modal-box">
+      <div><h3 class="sec-title" style="color: #78350f;">📦 تسجيل تفاصيل التسليم الجزئي</h3><p id="partial-customer-label" class="sec-sub"></p></div>
+      <form onsubmit="confirmPartialDelivery(event)" class="section-stack">
+        <div class="flex-between" style="background-color: #f8fafc; padding: 0.55rem; border-radius: 0.7rem; border: 1px solid #e2e8f0; font-size: 0.78rem;"><span class="font-bold text-muted">قيمة الطرد الإجمالية:</span><span id="partial-total-amount" class="font-extrabold" style="color: #1e3a8a;"></span></div>
+        <div><label class="text-xs font-bold">المبلغ الذي تم تحصيله فعلياً من العميل (ج.م) *:</label><input type="number" step="any" min="0" id="partial-collected-input" required class="mt-1"></div>
+        <div><label class="text-xs font-bold">بيان الجزء المرتجع للشركة (اختياري):</label><input type="text" id="partial-returned-note" placeholder="مثال: راجع قطعتين مقاس كبير" class="mt-1"></div>
+        <div class="modal-footer"><button type="button" onclick="cancelPartialDelivery()" class="btn btn-light">إلغاء</button><button type="submit" class="btn btn-amber">تأكيد التسليم الجزئي</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-import-spreadsheet" class="hidden modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header"><div><h3 class="sec-title" style="color: #134e4a;">📊 استيراد أوردرات من Excel / CSV</h3><p class="sec-sub">يعمل أوفلاين لقراءة ملفات CSV / TSV / XLSX</p></div><button type="button" onclick="closeModal('modal-import-spreadsheet')" class="font-bold text-muted">✕</button></div>
+      <div><label class="text-xs font-bold">مرحلة نزول الأوردرات المستوردة:</label><select id="import-target-stage" class="mt-1"><option value="pending_review">بانتظار المراجعة والاعتماد (الافتراضي)</option><option value="approved">مباشرة إلى ساحة العمل (قيد العمل)</option></select></div>
+      <label style="border: 2px dashed #14b8a6; background-color: #f0fdfa; border-radius: 0.85rem; padding: 1rem; text-align: center; cursor: pointer; display: block;"><div style="font-size: 1.5rem;">📄</div><div class="text-xs font-extrabold" style="color: #115e59;">اضغط لاختيار ملف (.csv, .tsv, .xlsx)</div><input type="file" id="spreadsheet-file-input" accept=".csv,.tsv,.txt,.xlsx" onchange="handleSpreadsheetImport(event)" class="hidden"></label>
+      <div class="modal-footer"><button type="button" onclick="closeModal('modal-import-spreadsheet')" class="btn btn-light">إغلاق</button></div>
+    </div>
+  </div>
+
+  <div id="modal-edit-company" class="hidden modal-backdrop">
+    <div class="modal-box">
+      <h3 class="sec-title">✏️ تعديل بيانات الشركة</h3>
+      <form onsubmit="handleSaveCompanyEdit(event)" class="section-stack">
+        <div><label class="text-xs font-bold">اسم الشركة *:</label><input type="text" id="edit-company-name" required class="mt-1"></div>
+        <div><label class="text-xs font-bold">رقم تليفون الشركة:</label><input type="tel" id="edit-company-phone" class="mt-1 dir-ltr"></div>
+        <div class="modal-footer"><button type="button" onclick="closeModal('modal-edit-company')" class="btn btn-light">إلغاء</button><button type="submit" class="btn btn-primary">حفظ التعديلات</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-new-basket" class="hidden modal-backdrop">
+    <div class="modal-box">
+      <div><h3 class="sec-title">🧺 إنشاء سلة (خط سير) جديدة</h3><p class="sec-sub">أدخل اسم المنطقة أو خط السير لتجميع طروده معاً</p></div>
+      <form onsubmit="handleCreateBasket(event)" class="section-stack">
+        <input type="text" id="basket-name-input" placeholder="مثال: خط البحر، البلد، سلة الصباح..." required>
+        <div class="modal-footer"><button type="button" onclick="closeModal('modal-new-basket')" class="btn btn-light">إلغاء</button><button type="submit" class="btn btn-emerald">إنشاء السلة</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-assign-orders" class="hidden modal-backdrop">
+    <div class="modal-box">
+      <div><h3 class="sec-title">إدخال أوردرات للسلة</h3><p id="assign-modal-basket-name" class="text-xs font-bold" style="color: #047857;"></p></div>
+      <div id="unassigned-orders-list" class="section-stack" style="max-height: 55vh; overflow-y: auto;"></div>
+      <div class="modal-footer"><button type="button" onclick="closeModal('modal-assign-orders')" class="btn btn-light">إلغاء</button><button type="button" onclick="confirmBulkAssignToBasket()" class="btn btn-emerald">إضافة المحدد للسلة</button></div>
+    </div>
+  </div>
+
+  <div id="modal-single-assign" class="hidden modal-backdrop">
+    <div class="modal-box">
+      <div><h3 class="sec-title">إضافة الأوردر إلى سلة</h3><p id="single-assign-customer" class="sec-sub"></p></div>
+      <div><label class="text-xs font-bold">اختر من السلال المحفوظة:</label><select id="single-assign-select" class="mt-1"></select></div>
+      <div style="background-color: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 0.75rem; padding: 0.65rem;">
+        <div class="text-xs font-bold" style="color: #064e3b;">+ أو افتح سلة جديدة وأدخل الأوردر بها فوراً:</div>
+        <div class="flex-between mt-1"><input type="text" id="inline-new-basket-name" placeholder="اسم السلة الجديدة..."><button type="button" onclick="createAndAssignInlineBasket()" class="btn btn-sm btn-emerald" style="white-space: nowrap;">فتح وإضافة</button></div>
+      </div>
+      <div class="modal-footer"><button type="button" onclick="closeModal('modal-single-assign')" class="btn btn-light">إلغاء</button><button type="button" onclick="confirmSingleAssign()" class="btn btn-primary">حفظ في السلة</button></div>
+    </div>
+  </div>
+
+  <div id="modal-image-preview" class="hidden modal-backdrop" onclick="closeModal('modal-image-preview')">
+    <div class="modal-box" style="padding: 0; overflow: hidden;" onclick="event.stopPropagation()">
+      <div class="flex-between" style="background-color: #0f172a; color: #ffffff; padding: 0.65rem 0.9rem;"><span id="preview-modal-title" class="text-xs font-bold">معاينة صورة البوليصة / الأوردر</span><button type="button" onclick="closeModal('modal-image-preview')" style="color: #ffffff; font-weight: 800;">✕</button></div>
+      <div style="padding: 0.6rem; background-color: #f1f5f9; text-align: center; max-height: 75vh; overflow: auto;"><img id="preview-modal-img" src="" alt="صورة الأوردر" style="max-width: 100%; height: auto; border-radius: 0.5rem;"></div>
+    </div>
+  </div>
+
+  <div id="modal-field-extra" class="hidden modal-backdrop">
+    <div class="modal-box">
+      <div><h3 class="sec-title" style="color: #701a75;">✍️ إضافة تحديث ميداني (بلون مغاير)</h3><p id="field-extra-subtitle" class="sec-sub"></p></div>
+      <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 0.75rem; padding: 0.55rem; font-size: 0.74rem;"><div class="font-bold text-muted">البيانات الأصلية المعتمدة:</div><div id="field-extra-original-info" class="font-bold mt-1"></div></div>
+      <form onsubmit="saveFieldExtra(event)" class="section-stack">
+        <div><label class="text-xs font-bold" style="color: #701a75;">رقم هاتف إضافي للعميل (اختياري):</label><input type="tel" id="extra-phone-input" placeholder="مثال: 010xxxxxxxx" class="mt-1 dir-ltr"></div>
+        <div><label class="text-xs font-bold" style="color: #701a75;">علامة مميزة / عنوان إضافي / ملاحظة (اختياري):</label><textarea id="extra-note-input" rows="2" placeholder="مثال: بجوار سوبر ماركت الأمل..." class="mt-1"></textarea></div>
+        <div class="modal-footer"><button type="button" onclick="closeModal('modal-field-extra')" class="btn btn-light">إلغاء</button><button type="submit" class="btn btn-fuchsia">حفظ الإضافة الميدانية</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-confirm" class="hidden modal-backdrop">
+    <div class="modal-box">
+      <h3 class="sec-title">تأكيد الإجراء</h3>
+      <p id="confirm-message" class="text-sm text-muted"></p>
+      <div class="modal-footer"><button type="button" onclick="closeModal('modal-confirm')" class="btn btn-light">تراجع</button><button type="button" id="confirm-yes-btn" class="btn btn-danger">نعم، تنفيذ</button></div>
+    </div>
+  </div>
+
+  <div id="modal-wa-templates" class="hidden modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header"><div><h3 class="sec-title" style="color: #064e3b;">💬 قوالب رسائل الواتساب والتنبيه</h3><p class="sec-sub">الرموز: {العميل}، {الشركة}، {الراسل}، {المبلغ}، {العنوان}</p></div><button type="button" onclick="closeModal('modal-wa-templates')" class="font-bold text-muted">✕</button></div>
+      <div id="wa-templates-list" class="section-stack" style="max-height: 40vh; overflow-y: auto;"></div>
+      <form onsubmit="addCustomWaTemplate(event)" class="section-stack" style="border-top: 1px solid #f1f5f9; padding-top: 0.6rem;">
+        <div class="text-xs font-bold">+ إضافة رسالة تنبيه جديدة:</div>
+        <input type="text" id="new-wa-title" placeholder="عنوان مختصر" required>
+        <textarea id="new-wa-text" rows="2" placeholder="نص الرسالة..." required></textarea>
+        <button type="submit" class="btn btn-emerald btn-full">حفظ وتفعيل الرسالة الجديدة</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-basket-wakeup" class="hidden modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header"><div><h3 class="sec-title">🔔 تنبيه وإيقاظ عملاء السلة</h3><p id="wakeup-basket-title" class="text-xs font-bold" style="color: #047857;"></p></div><button type="button" onclick="closeModal('modal-basket-wakeup')" class="font-bold text-muted">✕</button></div>
+      <div><label class="text-xs font-bold">اختر رسالة التنبيه:</label><select id="wakeup-template-select" onchange="selectActiveWaTemplate(this.value)" class="mt-1"></select></div>
+      <div id="wakeup-orders-list" class="section-stack" style="max-height: 50vh; overflow-y: auto;"></div>
+      <div class="modal-footer"><button type="button" onclick="closeModal('modal-basket-wakeup')" class="btn btn-light">إغلاق</button></div>
+    </div>
+  </div>
+
+  <div id="modal-ai-settings" class="hidden modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header"><div><h3 class="sec-title" style="color: #5b21b6;">✨ قراءة البوليصات بالذكاء الاصطناعي (AI)</h3><p class="sec-sub">استخراج الاسم والهاتف والعنوان والمبلغ النهائي من الصور تلقائياً</p></div><button type="button" onclick="closeModal('modal-ai-settings')" class="font-bold text-muted">✕</button></div>
+      <form onsubmit="saveAiSettings(event)" class="section-stack">
+        <div><label class="text-xs font-bold">مفتاح Gemini API Key:</label><input type="password" id="ai-api-key-input" placeholder="AIzaSy..." class="mt-1 dir-ltr"></div>
+        <div><label class="text-xs font-bold">النموذج المستخدم:</label><select id="ai-model-select" class="mt-1 dir-ltr"><option value="gemini-2.5-flash">gemini-2.5-flash</option><option value="gemini-2.0-flash">gemini-2.0-flash</option></select></div>
+        <div class="modal-footer"><button type="button" onclick="closeModal('modal-ai-settings')" class="btn btn-light">إغلاق</button><button type="submit" class="btn btn-purple">حفظ إعدادات AI</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-install-guide" class="hidden modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header"><h3 class="sec-title">📲 تثبيت التطبيق كأيقونة مستقلة</h3><button type="button" onclick="closeModal('modal-install-guide')" class="font-bold text-muted">✕</button></div>
+      <div class="text-xs section-stack" style="color: #334155;">
+        <p>1. افتح هذا الملف في متصفح <strong>Google Chrome</strong> على هاتفك الأندرويد.</p>
+        <p>2. اضغط على زر القائمة <strong>(⋮)</strong> ثم اختر <strong>«تثبيت التطبيق»</strong> أو <strong>«الإضافة إلى الشاشة الرئيسية»</strong>.</p>
+      </div>
+      <div class="modal-footer"><button type="button" onclick="closeModal('modal-install-guide')" class="btn btn-primary btn-full">فهمت</button></div>
+    </div>
+  </div>
+
+  <div id="modal-live-camera" class="hidden modal-backdrop" style="background-color: rgba(2, 6, 23, 0.95); flex-direction: column; justify-content: space-between;">
+    <div class="container flex-between" style="color: #ffffff;">
+      <div><h3 class="sec-title" style="color: #ffffff;">📷 كاميرا استلام الطرود</h3><p id="live-cam-counter" class="text-xs font-bold" style="color: #34d399;">تم التقاط: 0 صورة في هذه الجلسة</p></div>
+      <button type="button" onclick="closeLiveCameraModal()" class="btn btn-sm btn-dark" style="border: 1px solid #475569;">إنهاء وإغلاق ✕</button>
+    </div>
+    <div class="container" style="flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; margin: 0.6rem auto; position: relative; background: #000; border-radius: 1rem; border: 1px solid #1e293b;">
+      <video id="live-camera-video" autoplay playsinline muted style="width: 100%; max-height: 62vh; object-fit: contain;"></video>
+      <div id="live-camera-error" class="hidden" style="position: absolute; inset: 0; background: rgba(15, 23, 42, 0.96); padding: 1.2rem; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #ffffff; gap: 0.6rem;">
+        <div style="font-size: 2rem;">🔒</div>
+        <div class="font-extrabold text-sm" style="color: #fbbf24;">تعذر تشغيل الكاميرا الحية</div>
+        <div class="flex-wrap-gap" style="justify-content: center;">
+          <button type="button" onclick="startLiveCameraStream()" class="btn btn-sm btn-green">🔄 إعادة المحاولة</button>
+          <button type="button" onclick="closeLiveCameraModal(); document.getElementById('fallback-camera-input').click();" class="btn btn-sm btn-blue">📁 كاميرا / معرض الجهاز</button>
+        </div>
+      </div>
+    </div>
+    <div class="container flex-between" style="padding-bottom: 0.5rem;">
+      <button type="button" onclick="switchLiveCameraFacing()" class="btn btn-dark" style="border: 1px solid #475569;">🔄 تبديل العدسة</button>
+      <button type="button" onclick="captureLiveCameraPhoto()" class="btn btn-green" style="flex: 1; padding: 0.8rem;">📸 التقاط وإضافة للمراجعة</button>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden toast-box"></div>
+
+  <script>
+    let deferredInstallPrompt = null;
+
+    function setupPwaEnvironment() {
+      try {
+        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0f172a"/><rect x="44" y="44" width="424" height="424" rx="88" fill="#1e3a8a"/><path d="M256 112L120 178v156l136 66 136-66V178L256 112zm0 38l94 46-94 46-94-46 94-46zm-104 75l88 43v98l-88-43v-98zm208 98l-88 43v-98l88-43v98z" fill="#ffffff"/></svg>`;
+        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+        const appleIcon = document.getElementById('pwa-apple-icon');
+        if (appleIcon) appleIcon.href = iconUrl;
+        const manifestObj = {
+          name: 'تطبيقي النهائي - إدارة الطرود',
+          short_name: 'تطبيقي النهائي',
+          description: 'إدارة الطرود الميدانية والمكتبية وحسابات الشركات',
+          start_url: window.location.href,
+          display: 'standalone',
+          background_color: '#f1f5f9',
+          theme_color: '#0f172a',
+          dir: 'rtl',
+          lang: 'ar',
+          icons: [
+            { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestLink = document.getElementById('pwa-manifest-link');
+        if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+        if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+      } catch (err) { console.warn(err); }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstallPrompt = e; });
+    async function triggerPwaInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') showToast('تم تثبيت التطبيق بنجاح ✓');
+        deferredInstallPrompt = null;
+        return;
+      }
+      document.getElementById('modal-install-guide').classList.remove('hidden');
+    }
+
+    const STORAGE_KEYS = {
+      COMPANIES: 'my_final_app_companies_v1',
+      ORDERS: 'my_final_app_orders_v1',
+      BASKETS: 'my_final_app_baskets_v1',
+      WA_TEMPLATES: 'my_final_app_wa_templates_v1',
+      ACTIVE_WA_ID: 'my_final_app_active_wa_id_v1',
+      GEMINI_KEY: 'my_final_app_gemini_key_v1',
+      GEMINI_MODEL: 'my_final_app_gemini_model_v1'
+    };
+
+    const DEFAULT_WA_TEMPLATES = [
+      { id: 'wa_tpl_1', title: 'تنبيه قبل الوصول بساعة (مع العنوان)', text: 'أهلاً بحضرتك يا فندم، معاك مندوب التوصيل. هكون موجود عند حضرتك خلال ساعة تقريباً لتسليم أوردر ({الراسل}) بقيمة {المبلغ} ج.م على العنوان: {العنوان}. برجاء الاستعداد.' },
+      { id: 'wa_tpl_2', title: 'أنا موجود حالياً في العنوان', text: 'أهلاً بحضرتك يا فندم، أنا موجود حالياً في العنوان: {العنوان} لتسليم أوردر ({الراسل}) بقيمة {المبلغ} ج.م، في انتظار حضرتك.' },
+      { id: 'wa_tpl_3', title: 'تنبيه صباحي لتأكيد الموعد والعنوان', text: 'صباح الخير يا فندم، معاك مندوب الشحن بخصوص أوردر ({الراسل}) بقيمة {المبلغ} ج.م. العنوان المسجل: {العنوان}. متاح الاستلام النهاردة في حدود الساعة كام؟' }
+    ];
+
+    const CONTACT_STATUSES = [
+      'لم يتم التواصل بعد',
+      'نجح - منتظر الاستلام',
+      'نجح - أجّل الأوردر',
+      'فشل - لا يرد على الهاتف',
+      'فشل - الهاتف مغلق',
+      'فشل - لا يرد/لا واتس',
+      'لا يرد على الهاتف أو الواتس',
+      'فشل - بيكنسل'
+    ];
+
+    const ALL_ORDER_STATUSES = [
+      'قيد العمل',
+      'تسليم كامل',
+      'تسليم جزئي',
+      'رفض + دفع شحن',
+      'رفض ورفض',
+      'مرتجع',
+      'مؤجل',
+      'ملغي'
+    ];
+
+    let state = {
+      companies: [],
+      orders: [],
+      baskets: [],
+      selectedBasketId: null,
+      showAllBaskets: false,
+      waTemplates: [],
+      activeWaTemplateId: 'wa_tpl_1',
+      aiApiKey: '',
+      aiModel: 'gemini-2.5-flash',
+      aiBusyOrderId: null,
+      aiBatchRunning: false,
+      activeCompanyId: null,
+      activeBasketIdForAssign: null,
+      activeBasketIdForWakeup: null,
+      activeOrderIdForSingleAssign: null,
+      activeOrderIdForExtra: null,
+      activeOrderIdForPartial: null,
+      activeOrderIdForRefusalShipping: null,
+      pendingFullDeliveryOrderId: null,
+      ordersSubTab: 'working',
+      photoUploadTarget: null, // { orderId, mode: 'waybill' | 'field' }
+      companyReportPreset: 'ALL'
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function isDeliveredStatus(status) {
+      return status === 'تسليم كامل' || status === 'تسليم جزئي' || status === 'رفض + دفع شحن';
+    }
+
+    function isOutOfFieldWork(status) {
+      return ['تسليم كامل', 'تسليم جزئي', 'رفض + دفع شحن', 'رفض ورفض', 'مرتجع', 'مؤجل', 'ملغي'].includes(status);
+    }
+
+    function getStatusSelectOptionsHtml(currentStatus, prefix = '') {
+      const p = prefix ? `${prefix} ` : '';
+      return ALL_ORDER_STATUSES.map(st => `<option value="${escapeHtml(st)}" ${currentStatus === st ? 'selected' : ''}>${escapeHtml(p + st)}</option>`).join('');
+    }
+
+    function setOrdersSubTab(tab) {
+      state.ordersSubTab = tab;
+      renderOrdersTable();
+    }
+
+    function safeParseArray(raw) {
+      if (!raw) return [];
+      try { const p = JSON.parse(raw); return Array.isArray(p) ? p : []; } catch (e) { return []; }
+    }
+
+    function loadData() {
+      try {
+        let companies = safeParseArray(localStorage.getItem(STORAGE_KEYS.COMPANIES)).map(c => ({
+          phone: '',
+          commissionValue: 0,
+          countRefusalBoth: false,
+          ...c
+        }));
+        let orders = safeParseArray(localStorage.getItem(STORAGE_KEYS.ORDERS));
+        let baskets = safeParseArray(localStorage.getItem(STORAGE_KEYS.BASKETS));
+        let waTemplates = safeParseArray(localStorage.getItem(STORAGE_KEYS.WA_TEMPLATES));
+        let activeWaId = localStorage.getItem(STORAGE_KEYS.ACTIVE_WA_ID);
+
+        state.companies = companies;
+        state.baskets = baskets;
+        state.waTemplates = waTemplates.length > 0 ? waTemplates : [...DEFAULT_WA_TEMPLATES];
+        state.activeWaTemplateId = state.waTemplates.some(t => t.id === activeWaId) ? activeWaId : state.waTemplates[0].id;
+        state.aiApiKey = localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '';
+        state.aiModel = localStorage.getItem(STORAGE_KEYS.GEMINI_MODEL) || 'gemini-2.5-flash';
+
+        state.orders = orders.map(o => {
+          const st = o.status || 'قيد العمل';
+          const matchedCompany = state.companies.find(c => c.name === o.company);
+          return {
+            ...o,
+            senderName: o.senderName !== undefined ? o.senderName : (o.company || ''),
+            senderPhone: o.senderPhone !== undefined ? o.senderPhone : (matchedCompany ? (matchedCompany.phone || '') : ''),
+            stage: o.stage || 'approved',
+            status: st,
+            basketId: isOutOfFieldWork(st) ? null : (o.basketId || null),
+            callCount: o.callCount || 0,
+            waCount: o.waCount || 0,
+            contactStatus: o.contactStatus || 'لم يتم التواصل بعد',
+            extraPhone: o.extraPhone || '',
+            extraNote: o.extraNote || '',
+            fieldImageData: o.fieldImageData || '',
+            partialCollected: o.partialCollected !== undefined ? o.partialCollected : null,
+            partialReturnedNote: o.partialReturnedNote || '',
+            refusalShippingPaid: o.refusalShippingPaid !== undefined ? o.refusalShippingPaid : null,
+            createdAt: o.createdAt || Date.now()
+          };
+        });
+
+        if (state.baskets.length > 0 && !state.baskets.some(b => b.id === state.selectedBasketId)) state.selectedBasketId = state.baskets[0].id;
+        else if (state.baskets.length === 0) state.selectedBasketId = null;
+
+        saveData();
+        updateAiIndicator();
+      } catch (e) { console.error(e); }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.COMPANIES, JSON.stringify(state.companies));
+        localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(state.orders));
+        localStorage.setItem(STORAGE_KEYS.BASKETS, JSON.stringify(state.baskets));
+        localStorage.setItem(STORAGE_KEYS.WA_TEMPLATES, JSON.stringify(state.waTemplates));
+        localStorage.setItem(STORAGE_KEYS.ACTIVE_WA_ID, state.activeWaTemplateId);
+        updateTopStats();
+      } catch (e) { showToast('تنبيه: مساحة التخزين ممتلئة، يُفضل أخذ نسخة احتياطية'); }
+    }
+
+    function exportBackupData() {
+      const backup = { version: 6, exportedAt: new Date().toISOString(), companies: state.companies, orders: state.orders, baskets: state.baskets, waTemplates: state.waTemplates, activeWaTemplateId: state.activeWaTemplateId };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `نسخة_احتياطية_الطرود_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      showToast('تم حفظ ملف النسخة الاحتياطية ✓');
+    }
+
+    function importBackupData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.companies)) state.companies = parsed.companies.map(c => ({ phone: '', commissionValue: 0, countRefusalBoth: false, ...c }));
+          if (Array.isArray(parsed.orders)) state.orders = parsed.orders;
+          if (Array.isArray(parsed.baskets)) state.baskets = parsed.baskets;
+          if (Array.isArray(parsed.waTemplates) && parsed.waTemplates.length > 0) state.waTemplates = parsed.waTemplates;
+          if (parsed.activeWaTemplateId) state.activeWaTemplateId = parsed.activeWaTemplateId;
+          if (state.baskets.length > 0) state.selectedBasketId = state.baskets[0].id;
+          saveData(); renderAll();
+          showToast(`تم استرجاع البيانات (${state.orders.length} أوردر) ✓`);
+        } catch (err) { showToast('تعذر قراءة ملف النسخة الاحتياطية'); }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    function closeModal(modalId) { const el = document.getElementById(modalId); if (el) el.classList.add('hidden'); }
+    function openConfirm(message, onConfirm) {
+      document.getElementById('confirm-message').textContent = message;
+      document.getElementById('confirm-yes-btn').onclick = () => { closeModal('modal-confirm'); onConfirm(); };
+      document.getElementById('modal-confirm').classList.remove('hidden');
+    }
+
+    function updateTopStats() {
+      const workingOrders = state.orders.filter(o => o.stage === 'approved' && !isOutOfFieldWork(o.status));
+      const inBaskets = workingOrders.filter(o => o.basketId && state.baskets.some(b => b.id === o.basketId)).length;
+      document.getElementById('stat-total').textContent = workingOrders.length;
+      document.getElementById('stat-in-baskets').textContent = inBaskets;
+      document.getElementById('stat-unassigned').textContent = workingOrders.length - inBaskets;
+    }
+
+    function switchTab(tabName) {
+      ['home', 'entry', 'baskets', 'orders', 'reports', 'company-reports'].forEach(v => {
+        const sec = document.getElementById(`view-${v}`);
+        if (sec) sec.classList.add('hidden');
+      });
+      ['home', 'baskets', 'orders', 'reports', 'company-reports'].forEach(n => {
+        const nav = document.getElementById(`nav-${n}`);
+        if (nav) nav.classList.remove('tab-active');
+      });
+      const targetView = document.getElementById(`view-${tabName}`);
+      if (targetView) targetView.classList.remove('hidden');
+      const navBtn = document.getElementById(`nav-${tabName}`);
+      if (navBtn) navBtn.classList.add('tab-active');
+
+      if (tabName === 'entry') renderCompanies();
+      if (tabName === 'baskets') renderBaskets();
+      if (tabName === 'orders') renderOrdersTable();
+      if (tabName === 'reports') renderReports();
+      if (tabName === 'company-reports') renderCompanyReportsView();
+    }
+
+    /* قوالب الواتس */
+    function getActiveWaTemplate() { return state.waTemplates.find(t => t.id === state.activeWaTemplateId) || state.waTemplates[0] || DEFAULT_WA_TEMPLATES[0]; }
+    function formatWaMessageForOrder(order, templateObj) {
+      const tpl = templateObj || getActiveWaTemplate();
+      const senderDisplay = (order.senderName || '').trim() || order.company || '';
+      const addrDisplay = (order.address || '').trim() || 'غير مسجل';
+      let msg = (tpl.text || '')
+        .replace(/\{العميل\}/g, order.customer || 'عميلنا العزيز')
+        .replace(/\{الشركة\}/g, order.company || '')
+        .replace(/\{الراسل\}/g, senderDisplay)
+        .replace(/\{المبلغ\}/g, order.amount || '0')
+        .replace(/\{العنوان\}/g, addrDisplay);
+      if (!(tpl.text || '').includes('{العنوان}') && (order.address || '').trim()) msg += `\nالعنوان: ${order.address.trim()}`;
+      return msg;
+    }
+
+    function buildFullOrderGroupReport(order) {
+      const senderDisplay = (order.senderName || '').trim() || order.company || 'غير محدد';
+      const totalContacts = (order.callCount || 0) + (order.waCount || 0);
+      const lines = [
+        `📦 *تقرير حالة طرد*`,
+        `────────────────`,
+        `🏢 *الشركة:* ${order.company || 'غير محدد'}`,
+        `🏷️ *الراسل:* ${senderDisplay}${order.senderPhone ? ` (${order.senderPhone})` : ''}`,
+        `👤 *اسم العميل:* ${order.customer || 'غير مسجل'}`,
+        `📞 *رقم العميل:* ${order.phone || 'غير مسجل'}${order.extraPhone ? ` / ${order.extraPhone}` : ''}`,
+        `📍 *العنوان:* ${order.address || 'غير مسجل'}${order.extraNote ? `\n✨ *إضافة ميدانية:* ${order.extraNote}` : ''}`,
+        `💰 *قيمة الطرد:* ${order.amount || '0'} ج.م`,
+        `🔄 *عدد مرات التواصل:* ${totalContacts} (اتصال: ${order.callCount || 0} | واتس: ${order.waCount || 0})`,
+        `💬 *حالة التواصل:* ${order.contactStatus || 'لم يتم التواصل بعد'}`,
+        `📌 *الحالة النهائية للطرد:* ${order.status || 'قيد العمل'}`
+      ];
+      if (order.status === 'تسليم جزئي' && order.partialCollected !== null) {
+        lines.push(`💵 *المحصّل فعلياً:* ${order.partialCollected} ج.م`);
+        if (order.partialReturnedNote) lines.push(`↩️ *المرتجع الجزئي:* ${order.partialReturnedNote}`);
+      }
+      if (order.status === 'رفض + دفع شحن') lines.push(`💸 *الشحن المحصّل:* ${order.refusalShippingPaid || 0} ج.م`);
+      if (order.fieldImageData) lines.push(`🟣 *مرفق صورة ميدانية*`);
+      lines.push(`────────────────`);
+      return lines.join('\n');
+    }
+
+    function openWaTemplatesModal() { renderWaTemplatesList(); document.getElementById('modal-wa-templates').classList.remove('hidden'); }
+    function renderWaTemplatesList() {
+      const listEl = document.getElementById('wa-templates-list');
+      if (!listEl) return;
+      listEl.innerHTML = state.waTemplates.map(t => {
+        const isActive = t.id === state.activeWaTemplateId;
+        return `<div style="padding: 0.65rem; border-radius: 0.75rem; border: 1px solid ${isActive ? '#059669' : '#e2e8f0'}; background-color: ${isActive ? '#ecfdf5' : '#f8fafc'};"><div class="flex-between"><span class="text-xs font-extrabold">${escapeHtml(t.title)}</span><div class="flex-wrap-gap"><button type="button" onclick="selectActiveWaTemplate('${escapeHtml(t.id)}')" class="btn btn-xs ${isActive ? 'btn-emerald' : 'btn-light'}">${isActive ? '✓ مفعّلة' : 'تفعيل'}</button>${state.waTemplates.length > 1 ? `<button type="button" onclick="deleteWaTemplate('${escapeHtml(t.id)}')" class="text-xs font-bold" style="color: #dc2626;">حذف</button>` : ''}</div></div><p class="text-xs text-muted mt-1">${escapeHtml(t.text)}</p></div>`;
+      }).join('');
+    }
+    function selectActiveWaTemplate(tplId) { state.activeWaTemplateId = tplId; saveData(); renderWaTemplatesList(); if (!document.getElementById('modal-basket-wakeup').classList.contains('hidden')) renderBasketWakeupList(); showToast('تم تفعيل رسالة الواتساب ✓'); }
+    function addCustomWaTemplate(e) {
+      e.preventDefault();
+      const title = document.getElementById('new-wa-title').value.trim();
+      const text = document.getElementById('new-wa-text').value.trim();
+      if (!title || !text) return;
+      const newTpl = { id: 'wa_tpl_' + Date.now(), title, text };
+      state.waTemplates.push(newTpl); state.activeWaTemplateId = newTpl.id; saveData();
+      document.getElementById('new-wa-title').value = ''; document.getElementById('new-wa-text').value = '';
+      renderWaTemplatesList(); showToast('تم حفظ وتفعيل الرسالة ✓');
+    }
+    function deleteWaTemplate(tplId) {
+      state.waTemplates = state.waTemplates.filter(t => t.id !== tplId);
+      if (state.activeWaTemplateId === tplId && state.waTemplates.length > 0) state.activeWaTemplateId = state.waTemplates[0].id;
+      saveData(); renderWaTemplatesList();
+    }
+
+    function openBasketWakeupModal(basketId) {
+      const basket = state.baskets.find(b => b.id === basketId);
+      if (!basket) return;
+      state.activeBasketIdForWakeup = basketId;
+      document.getElementById('wakeup-basket-title').textContent = `السلة: ${basket.name}`;
+      const sel = document.getElementById('wakeup-template-select');
+      sel.innerHTML = state.waTemplates.map(t => `<option value="${escapeHtml(t.id)}" ${t.id === state.activeWaTemplateId ? 'selected' : ''}>${escapeHtml(t.title)}</option>`).join('');
+      renderBasketWakeupList();
+      document.getElementById('modal-basket-wakeup').classList.remove('hidden');
+    }
+
+    function renderBasketWakeupList() {
+      const container = document.getElementById('wakeup-orders-list');
+      const basketOrders = state.orders.filter(o => o.stage === 'approved' && !isOutOfFieldWork(o.status) && o.basketId === state.activeBasketIdForWakeup);
+      if (basketOrders.length === 0) { container.innerHTML = `<div class="empty-box">لا توجد أوردرات داخل هذه السلة حالياً.</div>`; return; }
+      const tpl = getActiveWaTemplate();
+      container.innerHTML = basketOrders.map(o => `<div style="padding: 0.65rem; border-radius: 0.75rem; border: 1px solid #e2e8f0; background-color: #f8fafc;"><div class="flex-between"><div><div class="text-xs font-extrabold">${escapeHtml(o.customer)} (${escapeHtml(o.company)})</div><div class="text-xs text-muted font-mono">${escapeHtml(o.phone || 'بدون رقم')} • ${escapeHtml(o.amount)} ج.م</div></div><button type="button" onclick="triggerOrderWhatsApp('${escapeHtml(o.id)}', '${escapeHtml(o.phone)}')" class="btn btn-xs btn-green">💬 إرسال <span class="badge-count">${o.waCount || 0}</span></button></div><div class="text-xs text-muted mt-1" style="background: #fff; padding: 0.4rem; border-radius: 0.5rem; border: 1px solid #f1f5f9;">"${escapeHtml(formatWaMessageForOrder(o, tpl))}"</div></div>`).join('');
+    }
+
+    /* AI */
+    function updateAiIndicator() {
+      const btn = document.getElementById('ai-header-btn');
+      if (!btn) return;
+      if (state.aiApiKey) { btn.classList.add('ready'); btn.textContent = '✨ AI ✓'; }
+      else { btn.classList.remove('ready'); btn.textContent = '✨ AI'; }
+    }
+    function openAiSettingsModal() {
+      document.getElementById('ai-api-key-input').value = state.aiApiKey || '';
+      document.getElementById('ai-model-select').value = state.aiModel || 'gemini-2.5-flash';
+      document.getElementById('modal-ai-settings').classList.remove('hidden');
+    }
+    function saveAiSettings(e) {
+      e.preventDefault();
+      state.aiApiKey = document.getElementById('ai-api-key-input').value.trim();
+      state.aiModel = document.getElementById('ai-model-select').value;
+      localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, state.aiApiKey);
+      localStorage.setItem(STORAGE_KEYS.GEMINI_MODEL, state.aiModel);
+      updateAiIndicator(); closeModal('modal-ai-settings');
+      showToast(state.aiApiKey ? 'تم حفظ مفتاح AI ✓' : 'تم مسح المفتاح');
+    }
+
+    async function extractOrderFieldsWithGemini(order) {
+      if (!state.aiApiKey) { openAiSettingsModal(); showToast('أدخل مفتاح Gemini API أولاً'); return false; }
+      if (!order.imageData) { showToast('لا توجد صورة بوليصة'); return false; }
+      const parts = order.imageData.split(',');
+      const mimeType = (parts[0].match(/data:(.*?);base64/) || [])[1] || 'image/jpeg';
+      const prompt = `استخرج من صورة البوليصة JSON فقط: {"customer":"","phone":"","address":"","amount":"","senderName":""}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(state.aiModel)}:generateContent?key=${encodeURIComponent(state.aiApiKey)}`;
+      const resp = await fetch(url, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mimeType, data: parts[1] } }] }], generationConfig: { temperature: 0.1, responseMimeType: 'application/json' } })
+      });
+      if (!resp.ok) throw new Error('API error');
+      const data = await resp.json();
+      const parsed = JSON.parse((data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}').replace(/```json|```/gi, '').trim());
+      if (parsed.customer) order.customer = String(parsed.customer).trim();
+      if (parsed.phone) order.phone = String(parsed.phone).replace(/[^\d+]/g, '').trim();
+      if (parsed.address) order.address = String(parsed.address).trim();
+      if (parsed.amount) order.amount = String(parsed.amount).replace(/[^\d.]/g, '');
+      if (parsed.senderName) order.senderName = String(parsed.senderName).trim();
+      return true;
+    }
+
+    async function runAiSingleOrder(orderId) {
+      const ord = state.orders.find(o => o.id === orderId);
+      if (!ord || state.aiBusyOrderId) return;
+      state.aiBusyOrderId = orderId; renderCompanies(); renderOrdersTable();
+      try { if (await extractOrderFieldsWithGemini(ord)) { saveData(); showToast('تمت قراءة البوليصة ✓'); } }
+      catch (err) { showToast('تعذر قراءة الصورة بالـ AI'); }
+      finally { state.aiBusyOrderId = null; renderCompanies(); renderOrdersTable(); }
+    }
+
+    async function runAiBatchExtractionForCompany() {
+      const comp = state.companies.find(c => c.id === state.activeCompanyId);
+      if (!comp) return;
+      if (!state.aiApiKey) { openAiSettingsModal(); return; }
+      const targets = state.orders.filter(o => o.company === comp.name && o.stage === 'pending_review' && o.imageData);
+      if (targets.length === 0) { showToast('لا توجد صور معلقة'); return; }
+      state.aiBatchRunning = true; renderCompanies();
+      let okCount = 0;
+      for (const ord of targets) {
+        state.aiBusyOrderId = ord.id; renderCompanies();
+        try { if (await extractOrderFieldsWithGemini(ord)) okCount++; saveData(); } catch (e) {}
+      }
+      state.aiBusyOrderId = null; state.aiBatchRunning = false; renderCompanies();
+      showToast(`تمت قراءة ${okCount} من ${targets.length} بوليصة ✓`);
+    }
+
+    /* استيراد Excel / CSV */
+    function openSpreadsheetImportModal() { document.getElementById('spreadsheet-file-input').value = ''; document.getElementById('modal-import-spreadsheet').classList.remove('hidden'); }
+    function parseDelimitedTextRows(text) {
+      const cleaned = String(text || '').replace(/^\uFEFF/, '');
+      const lines = cleaned.split(/\r?\n/).filter(l => l.trim().length > 0);
+      if (!lines.length) return [];
+      const first = lines[0];
+      const delimiter = (first.match(/\t/g) || []).length > 0 ? '\t' : ((first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ';' : ',');
+      return lines.map(line => line.split(delimiter).map(c => c.replace(/^"|"$/g, '').trim()));
+    }
+    async function parseXlsxOfflineRows(arrayBuffer) {
+      const view = new DataView(arrayBuffer), bytes = new Uint8Array(arrayBuffer), entries = {};
+      let offset = 0;
+      while (offset + 30 <= bytes.length) {
+        if (view.getUint32(offset, true) !== 0x04034b50) break;
+        const comp = view.getUint16(offset + 8, true), size = view.getUint32(offset + 18, true);
+        const nameLen = view.getUint16(offset + 26, true), extraLen = view.getUint16(offset + 28, true);
+        const name = new TextDecoder('utf-8').decode(bytes.slice(offset + 30, offset + 30 + nameLen));
+        const start = offset + 30 + nameLen + extraLen;
+        const data = bytes.slice(start, start + size);
+        offset = start + size;
+        if (name === 'xl/sharedStrings.xml' || name === 'xl/worksheets/sheet1.xml') {
+          if (comp === 0) entries[name] = new TextDecoder('utf-8').decode(data);
+          else if (comp === 8 && typeof DecompressionStream !== 'undefined') {
+            const ds = new DecompressionStream('deflate-raw');
+            const w = ds.writable.getWriter(); w.write(data); w.close();
+            entries[name] = new TextDecoder('utf-8').decode(await new Response(ds.readable).arrayBuffer());
+          }
+        }
+      }
+      if (!entries['xl/worksheets/sheet1.xml']) throw new Error('no sheet');
+      const parser = new DOMParser(), shared = [];
+      if (entries['xl/sharedStrings.xml']) parser.parseFromString(entries['xl/sharedStrings.xml'], 'application/xml').querySelectorAll('si').forEach(si => shared.push(Array.from(si.querySelectorAll('t')).map(t => t.textContent || '').join('')));
+      const rows = [];
+      parser.parseFromString(entries['xl/worksheets/sheet1.xml'], 'application/xml').querySelectorAll('sheetData > row').forEach(rowEl => {
+        const arr = [];
+        rowEl.querySelectorAll('c').forEach(c => {
+          const ref = (c.getAttribute('r') || '').replace(/[0-9]/g, '');
+          let idx = 0; for (let i = 0; i < ref.length; i++) idx = idx * 26 + (ref.charCodeAt(i) - 64);
+          const t = c.getAttribute('t');
+          let v = t === 's' ? (shared[parseInt(c.querySelector('v')?.textContent || '0', 10)] ?? '') : (t === 'inlineStr' ? (c.querySelector('is t')?.textContent || '') : (c.querySelector('v')?.textContent || ''));
+          arr[Math.max(0, idx - 1)] = String(v).trim();
+        });
+        rows.push(arr);
+      });
+      return rows;
+    }
+
+    function mapRowsToImportedOrders(rows, targetStage, defaultCompanyObj) {
+      if (!rows.length) return [];
+      const kw = ['العميل', 'الاسم', 'الهاتف', 'الموبايل', 'العنوان', 'المبلغ', 'القيمة', 'الشركة', 'الراسل', 'ملاحظات', 'customer', 'name', 'phone', 'address', 'amount', 'company', 'notes'];
+      let start = 0, map = { customer: 0, phone: 1, address: 2, amount: 3, company: 4, senderName: 5, senderPhone: 6, extraNote: 7 };
+      const firstLower = rows[0].map(c => String(c || '').trim().toLowerCase());
+      if (firstLower.filter(h => kw.some(k => h.includes(k.toLowerCase()))).length >= 2) {
+        start = 1; map = { customer: -1, phone: -1, address: -1, amount: -1, company: -1, senderName: -1, senderPhone: -1, extraNote: -1 };
+        firstLower.forEach((h, i) => {
+          if (h.includes('ملاحظ') || h.includes('notes')) map.extraNote = i;
+          else if (h.includes('راسل') && (h.includes('تليفون') || h.includes('هاتف'))) map.senderPhone = i;
+          else if (h.includes('راسل')) map.senderName = i;
+          else if (h.includes('عميل') || h === 'اسم' || h.includes('customer')) { if (map.customer === -1) map.customer = i; }
+          else if (h.includes('هاتف') || h.includes('موبايل') || h.includes('phone')) { if (map.phone === -1) map.phone = i; }
+          else if (h.includes('عنوان') || h.includes('address')) { if (map.address === -1) map.address = i; }
+          else if (h.includes('مبلغ') || h.includes('قيمة') || h.includes('amount')) { if (map.amount === -1) map.amount = i; }
+          else if (h.includes('شرك') || h.includes('company')) { if (map.company === -1) map.company = i; }
+        });
+        if (map.customer === -1) map.customer = 0; if (map.phone === -1) map.phone = 1; if (map.address === -1) map.address = 2; if (map.amount === -1) map.amount = 3;
+      }
+      const created = [];
+      for (let i = start; i < rows.length; i++) {
+        const r = rows[i]; if (!r || r.every(v => !String(v || '').trim())) continue;
+        const g = idx => (idx >= 0 && idx < r.length) ? String(r[idx] ?? '').trim() : '';
+        const customer = g(map.customer), phone = g(map.phone), address = g(map.address), amount = g(map.amount).replace(/[^\d.]/g, '');
+        const compName = g(map.company) || (defaultCompanyObj ? defaultCompanyObj.name : '') || (state.companies[0] ? state.companies[0].name : 'عام');
+        if (compName && !state.companies.some(c => c.name === compName)) state.companies.push({ id: 'comp_' + Date.now() + '_' + i, name: compName, phone: '', commissionValue: 0, countRefusalBoth: false });
+        const compObj = state.companies.find(c => c.name === compName) || defaultCompanyObj || null;
+        if (!customer && !phone && !address && !amount) continue;
+        const stage = (targetStage === 'approved' && customer && phone && address && amount) ? 'approved' : 'pending_review';
+        created.push({
+          id: 'ord_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 6),
+          company: compName, senderName: g(map.senderName) || compName, senderPhone: g(map.senderPhone) || (compObj ? compObj.phone || '' : ''),
+          customer: customer || 'عميل مستورد', phone, address, amount: amount || '0',
+          imageData: '', fieldImageData: '', stage, status: 'قيد العمل', basketId: null,
+          callCount: 0, waCount: 0, contactStatus: 'لم يتم التواصل بعد',
+          extraPhone: '', extraNote: g(map.extraNote), partialCollected: null, partialReturnedNote: '', refusalShippingPaid: null, createdAt: Date.now() + i
+        });
+      }
+      return created;
+    }
+
+    async function handleSpreadsheetImport(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const targetStage = document.getElementById('import-target-stage')?.value || 'pending_review';
+      const activeComp = state.companies.find(c => c.id === state.activeCompanyId) || null;
+      try {
+        const rows = file.name.toLowerCase().endsWith('.xlsx') ? await parseXlsxOfflineRows(await file.arrayBuffer()) : parseDelimitedTextRows(await file.text());
+        const imported = mapRowsToImportedOrders(rows, targetStage, activeComp);
+        if (!imported.length) { showToast('لا توجد صفوف صالحة'); return; }
+        state.orders.unshift(...imported); saveData(); closeModal('modal-import-spreadsheet'); renderAll();
+        showToast(`تم استيراد ${imported.length} أوردر ✓`);
+      } catch (e) { showToast('تعذر قراءة الملف'); }
+      finally { event.target.value = ''; }
+    }
+
+    /* الشركات وحذفها */
+    function handleAddCompany(e) {
+      e.preventDefault();
+      const name = document.getElementById('company-name-input').value.trim();
+      const phone = document.getElementById('company-phone-input').value.trim();
+      if (!name) return;
+      if (state.companies.some(c => c.name === name)) { showToast('هذه الشركة مسجلة بالفعل'); return; }
+      const newComp = { id: 'comp_' + Date.now(), name, phone, commissionValue: 0, countRefusalBoth: false };
+      state.companies.push(newComp); saveData();
+      document.getElementById('company-name-input').value = ''; document.getElementById('company-phone-input').value = '';
+      renderCompanies(); openCompanyWorkspace(newComp.id); showToast(`تمت إضافة "${name}" ✓`);
+    }
+
+    function confirmDeleteActiveCompany() {
+      const comp = state.companies.find(c => c.id === state.activeCompanyId);
+      if (!comp) return;
+      const ordersCount = state.orders.filter(o => o.company === comp.name).length;
+      openConfirm(
+        `⚠️ تحذير: هل أنت متأكد من حذف شركة "${comp.name}" نهائياً مع جميع أوردراتها (${ordersCount} أوردر)؟ لا يمكن التراجع عن هذا الإجراء.`,
+        () => {
+          state.orders = state.orders.filter(o => o.company !== comp.name);
+          state.companies = state.companies.filter(c => c.id !== comp.id);
+          state.activeCompanyId = null;
+          saveData();
+          document.getElementById('company-workspace').classList.add('hidden');
+          renderAll();
+          showToast(`تم حذف شركة "${comp.name}" وجميع أوردراتها ✓`);
+        }
+      );
+    }
+
+    function openEditCompanyModal() {
+      const comp = state.companies.find(c => c.id === state.activeCompanyId);
+      if (!comp) return;
+      document.getElementById('edit-company-name').value = comp.name;
+      document.getElementById('edit-company-phone').value = comp.phone || '';
+      document.getElementById('modal-edit-company').classList.remove('hidden');
+    }
+
+    function handleSaveCompanyEdit(e) {
+      e.preventDefault();
+      const comp = state.companies.find(c => c.id === state.activeCompanyId);
+      if (!comp) return;
+      const newName = document.getElementById('edit-company-name').value.trim();
+      const newPhone = document.getElementById('edit-company-phone').value.trim();
+      if (!newName) return;
+      const oldName = comp.name, oldPhone = comp.phone || '';
+      comp.name = newName; comp.phone = newPhone;
+      state.orders.forEach(o => {
+        if (o.company === oldName) {
+          o.company = newName;
+          if (!o.senderName || o.senderName === oldName) o.senderName = newName;
+          if (!o.senderPhone || o.senderPhone === oldPhone) o.senderPhone = newPhone;
+        }
+      });
+      saveData(); closeModal('modal-edit-company'); renderAll(); showToast('تم تحديث بيانات الشركة ✓');
+    }
+
+    function renderCompanies() {
+      const listEl = document.getElementById('companies-list');
+      if (!listEl) return;
+      if (!state.companies.length) { listEl.innerHTML = `<div class="empty-box" style="grid-column: 1 / -1;">لم يتم إضافة أي شركة بعد.</div>`; return; }
+      listEl.innerHTML = state.companies.map(c => {
+        const pendingCount = state.orders.filter(o => o.company === c.name && o.stage === 'pending_review').length;
+        const approvedCount = state.orders.filter(o => o.company === c.name && o.stage === 'approved').length;
+        return `<div onclick="openCompanyWorkspace('${escapeHtml(c.id)}')" class="company-card ${state.activeCompanyId === c.id ? 'selected' : ''}"><div><div class="font-extrabold text-sm">${escapeHtml(c.name)}</div>${c.phone ? `<div class="text-xs text-muted font-mono">📞 ${escapeHtml(c.phone)}</div>` : ''}<div class="flex-wrap-gap mt-1"><span class="badge badge-amber">مراجعة: ${pendingCount}</span><span class="badge badge-emerald">معتمد: ${approvedCount}</span></div></div><span class="text-xs font-bold" style="color: #1e40af;">فتح ←</span></div>`;
+      }).join('');
+      if (state.activeCompanyId) renderCompanyWorkspace();
+    }
+
+    function openCompanyWorkspace(companyId) {
+      state.activeCompanyId = companyId; renderCompanies();
+      const ws = document.getElementById('company-workspace');
+      if (ws) { ws.classList.remove('hidden'); ws.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    }
+    function closeCompanyWorkspace() { state.activeCompanyId = null; document.getElementById('company-workspace').classList.add('hidden'); renderCompanies(); }
+
+    /* الصور وإضافة/تحسين البوليصة + الصورة الميدانية الأرجوانية */
+    function compressImageToDataUrl(file, callback) {
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          const maxDim = 900; let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) { if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; } else { w = Math.round((w * maxDim) / h); h = maxDim; } }
+          const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL('image/jpeg', 0.65));
+        };
+        img.onerror = () => callback(ev.target.result);
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function triggerOrderPhotoUpload(orderId, mode = 'waybill') {
+      state.photoUploadTarget = { orderId, mode };
+      const inp = document.getElementById('order-photo-upload-input');
+      inp.value = '';
+      inp.click();
+    }
+
+    function handleOrderPhotoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      const target = state.photoUploadTarget;
+      state.photoUploadTarget = null;
+      if (!file || !target) return;
+      const ord = state.orders.find(o => o.id === target.orderId);
+      if (!ord) return;
+      compressImageToDataUrl(file, (dataUrl) => {
+        if (target.mode === 'field') {
+          ord.fieldImageData = dataUrl;
+          showToast('تم إرفاق صورة الطرد الميدانية (أرجواني) ✓');
+        } else {
+          ord.imageData = dataUrl;
+          showToast('تم حفظ/تحسين صورة البوليصة ✓');
+        }
+        saveData();
+        refreshCurrentViews();
+        renderCompanies();
+      });
+      event.target.value = '';
+    }
+
+    function openImagePreview(orderId, isField = false) {
+      const ord = state.orders.find(o => o.id === orderId);
+      if (!ord) return;
+      const src = isField ? (ord.fieldImageData || ord.imageData) : (ord.imageData || ord.fieldImageData);
+      if (!src) return;
+      document.getElementById('preview-modal-title').textContent = isField ? 'معاينة صورة الطرد الميدانية (أرجواني)' : 'معاينة صورة البوليصة / الأوردر';
+      document.getElementById('preview-modal-img').src = src;
+      document.getElementById('modal-image-preview').classList.remove('hidden');
+    }
+
+    /* الكاميرا */
+    let liveCameraStream = null, liveCameraFacingMode = 'environment', liveCameraSessionCount = 0;
+    async function openLiveCameraModal() {
+      if (!state.companies.find(c => c.id === state.activeCompanyId)) { showToast('اختر الشركة أولاً'); return; }
+      liveCameraSessionCount = 0;
+      document.getElementById('live-cam-counter').textContent = 'تم التقاط: 0 صورة في هذه الجلسة';
+      document.getElementById('live-camera-error').classList.add('hidden');
+      document.getElementById('modal-live-camera').classList.remove('hidden');
+      await startLiveCameraStream();
+    }
+    async function startLiveCameraStream() {
+      stopLiveCameraStream();
+      const videoEl = document.getElementById('live-camera-video'), errEl = document.getElementById('live-camera-error');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { errEl.classList.remove('hidden'); return; }
+      try {
+        liveCameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: liveCameraFacingMode } }, audio: false });
+        errEl.classList.add('hidden'); videoEl.srcObject = liveCameraStream; await videoEl.play().catch(() => {});
+      } catch (e) { errEl.classList.remove('hidden'); }
+    }
+    function stopLiveCameraStream() { if (liveCameraStream) { liveCameraStream.getTracks().forEach(t => t.stop()); liveCameraStream = null; } }
+    function closeLiveCameraModal() { stopLiveCameraStream(); closeModal('modal-live-camera'); }
+    async function switchLiveCameraFacing() { liveCameraFacingMode = liveCameraFacingMode === 'environment' ? 'user' : 'environment'; await startLiveCameraStream(); }
+
+    function createPendingOrderObject(comp, imageData, offsetMs = 0) {
+      return {
+        id: 'ord_' + Date.now() + '_' + offsetMs + '_' + Math.random().toString(36).slice(2, 6),
+        company: comp.name, senderName: comp.name, senderPhone: comp.phone || '',
+        customer: '', phone: '', address: '', amount: '',
+        imageData: imageData || '', fieldImageData: '',
+        stage: 'pending_review', status: 'قيد العمل', basketId: null,
+        callCount: 0, waCount: 0, contactStatus: 'لم يتم التواصل بعد',
+        extraPhone: '', extraNote: '', partialCollected: null, partialReturnedNote: '', refusalShippingPaid: null, createdAt: Date.now() + offsetMs
+      };
+    }
+
+    function captureLiveCameraPhoto() {
+      const comp = state.companies.find(c => c.id === state.activeCompanyId);
+      const videoEl = document.getElementById('live-camera-video');
+      if (!comp || !videoEl || !videoEl.videoWidth) return;
+      const canvas = document.createElement('canvas'); canvas.width = videoEl.videoWidth; canvas.height = videoEl.videoHeight;
+      canvas.getContext('2d').drawImage(videoEl, 0, 0);
+      state.orders.unshift(createPendingOrderObject(comp, canvas.toDataURL('image/jpeg', 0.65), 0));
+      liveCameraSessionCount++;
+      document.getElementById('live-cam-counter').textContent = `تم التقاط: ${liveCameraSessionCount} صورة في هذه الجلسة`;
+      saveData(); renderCompanies(); showToast(`تم التقاط الصورة #${liveCameraSessionCount} ✓`);
+    }
+
+    function handleImageIntake(event) {
+      const comp = state.companies.find(c => c.id === state.activeCompanyId);
+      if (!comp) { showToast('اختر الشركة أولاً'); return; }
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      let done = 0;
+      files.forEach((f, i) => compressImageToDataUrl(f, url => {
+        state.orders.unshift(createPendingOrderObject(comp, url, i));
+        if (++done === files.length) { saveData(); renderCompanies(); showToast(`تم استلام ${files.length} صورة ✓`); }
+      }));
+      event.target.value = '';
+    }
+
+    function addBlankPendingOrder() {
+      const comp = state.companies.find(c => c.id === state.activeCompanyId);
+      if (!comp) return;
+      state.orders.unshift(createPendingOrderObject(comp, '', 0));
+      saveData(); renderCompanies(); showToast('تمت إضافة خانة أوردر يدوية');
+    }
+
+    function renderCompanyWorkspace() {
+      const comp = state.companies.find(c => c.id === state.activeCompanyId);
+      if (!comp) return;
+      document.getElementById('active-company-title').textContent = comp.name;
+      document.getElementById('active-company-phone-label').textContent = comp.phone ? `📞 تليفون الشركة: ${comp.phone}` : 'بدون رقم تليفون مسجل';
+      const pending = state.orders.filter(o => o.company === comp.name && o.stage === 'pending_review');
+      document.getElementById('pending-review-count').textContent = pending.length;
+      const listEl = document.getElementById('pending-review-list');
+      listEl.innerHTML = pending.length ? pending.map((o, i) => renderPendingOrderCardHtml(o, i)).join('') : `<div class="empty-box">لا توجد أوردرات معلقة للمراجعة.</div>`;
+    }
+
+    function clearOrderSenderName(orderId) {
+      const ord = state.orders.find(o => o.id === orderId); if (!ord) return;
+      ord.senderName = ''; saveData(); renderCompanies(); renderOrdersTable();
+    }
+    function restoreOrderCompanySender(orderId) {
+      const ord = state.orders.find(o => o.id === orderId); if (!ord) return;
+      const comp = state.companies.find(c => c.name === ord.company);
+      ord.senderName = ord.company || ''; if (comp && comp.phone) ord.senderPhone = comp.phone;
+      saveData(); renderCompanies(); renderOrdersTable(); showToast('تمت استعادة بيانات الشركة ✓');
+    }
+
+    function renderPendingOrderCardHtml(o, idx) {
+      const isAi = state.aiBusyOrderId === o.id;
+      return `
+        <div class="pending-card">
+          <div class="pending-top">
+            <div style="display:flex;align-items:center;gap:0.6rem;">
+              ${o.imageData ? `<img src="${o.imageData}" onclick="openImagePreview('${escapeHtml(o.id)}',false)" class="thumb-img">` : `<div class="no-thumb">بدون صورة</div>`}
+              <div>
+                <div class="text-xs font-extrabold" style="color:#78350f;">أوردر مراجعة #${idx + 1} (${escapeHtml(o.company)})</div>
+                <div class="flex-wrap-gap mt-1">
+                  <button type="button" onclick="triggerOrderPhotoUpload('${escapeHtml(o.id)}','waybill')" class="btn btn-xs btn-soft-blue">${o.imageData ? '✨ تحسين صورة البوليصة' : '+ إضافة صورة بوليصة'}</button>
+                  ${o.imageData ? `<button type="button" onclick="runAiSingleOrder('${escapeHtml(o.id)}')" ${isAi ? 'disabled' : ''} class="btn btn-xs btn-purple">${isAi ? '⏳ جاري...' : '✨ قراءة بالـ AI'}</button>` : ''}
+                </div>
+              </div>
+            </div>
+            <button type="button" onclick="deleteOrder('${escapeHtml(o.id)}')" class="text-xs font-bold" style="color:#dc2626;">حذف</button>
+          </div>
+          <div class="sender-box">
+            <div class="flex-between"><span class="text-xs font-bold text-muted">بيانات الراسل:</span><div class="flex-wrap-gap"><button type="button" onclick="clearOrderSenderName('${escapeHtml(o.id)}')" class="btn btn-xs btn-light">مسح</button><button type="button" onclick="restoreOrderCompanySender('${escapeHtml(o.id)}')" class="btn btn-xs btn-soft-blue">استعادة الشركة</button></div></div>
+            <div class="form-grid-2">
+              <input type="text" value="${escapeHtml(o.senderName || '')}" placeholder="اسم الراسل..." oninput="updatePendingField('${escapeHtml(o.id)}','senderName',this.value)">
+              <input type="tel" value="${escapeHtml(o.senderPhone || '')}" placeholder="تليفون الراسل" oninput="updatePendingField('${escapeHtml(o.id)}','senderPhone',this.value)" class="dir-ltr">
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <input type="text" value="${escapeHtml(o.customer)}" placeholder="اسم العميل *" oninput="updatePendingField('${escapeHtml(o.id)}','customer',this.value)">
+            <input type="tel" value="${escapeHtml(o.phone)}" placeholder="رقم هاتف العميل *" oninput="updatePendingField('${escapeHtml(o.id)}','phone',this.value)" class="dir-ltr">
+            <input type="text" value="${escapeHtml(o.address)}" placeholder="العنوان *" oninput="updatePendingField('${escapeHtml(o.id)}','address',this.value)">
+            <input type="number" step="any" value="${escapeHtml(o.amount)}" placeholder="قيمة الطرد (ج.م) *" oninput="updatePendingField('${escapeHtml(o.id)}','amount',this.value)">
+          </div>
+          <button type="button" onclick="approvePendingOrder('${escapeHtml(o.id)}')" class="btn btn-emerald btn-full">✓ تمت المراجعة — اعتماد ونقل لساحة العمل</button>
+        </div>`;
+    }
+
+    function updatePendingField(id, field, val) { const o = state.orders.find(x => x.id === id); if (o) { o[field] = val; saveData(); } }
+    function approvePendingOrder(id) {
+      const o = state.orders.find(x => x.id === id); if (!o) return;
+      if (!o.customer.trim() || !o.phone.trim() || !o.address.trim() || !String(o.amount).trim()) { showToast('أكمل البيانات الأساسية أولاً'); return; }
+      o.stage = 'approved'; o.status = 'قيد العمل'; saveData(); renderCompanies(); renderOrdersTable(); showToast('تم الاعتماد ✓');
+    }
+
+    /* الاتصال والواتس المباشر (بدون رسالة معلقة لزر عميل) */
+    function triggerOrderCall(orderId, phoneNumber) {
+      const o = state.orders.find(x => x.id === orderId); if (!o) return;
+      const p = (phoneNumber || o.phone || '').trim(); if (!p) { showToast('لا يوجد رقم'); return; }
+      o.callCount = (o.callCount || 0) + 1; saveData(); refreshCurrentViews();
+      window.location.href = `tel:${p}`;
+    }
+
+    function triggerOrderWhatsApp(orderId, phoneNumber) {
+      const o = state.orders.find(x => x.id === orderId); if (!o) return;
+      const p = (phoneNumber || o.phone || '').trim(); if (!p) { showToast('لا يوجد رقم'); return; }
+      o.waCount = (o.waCount || 0) + 1; saveData(); refreshCurrentViews();
+      if (!document.getElementById('modal-basket-wakeup').classList.contains('hidden')) renderBasketWakeupList();
+      let clean = p.replace(/\D/g, '');
+      if (clean.startsWith('01') && clean.length === 11) clean = '2' + clean;
+      window.open(`https://wa.me/${clean}?text=${encodeURIComponent(formatWaMessageForOrder(o))}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function shareOrderStatusToWaGroup(orderId) {
+      const o = state.orders.find(x => x.id === orderId); if (!o) return;
+      const txt = buildFullOrderGroupReport(o);
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {});
+      window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank', 'noopener,noreferrer');
+      showToast('تم فتح واتساب مع التقرير ✓');
+    }
+
+    async function triggerOrderWhatsAppWithImage(orderId, phoneNumber, toGroup = false) {
+      const o = state.orders.find(x => x.id === orderId); if (!o) return;
+      const imgSrc = o.imageData || o.fieldImageData;
+      // إرسال الصورة مع بيانات الأوردر الكاملة (البرنت الكاملة) للعميل أو الجروب
+      const msgText = buildFullOrderGroupReport(o);
+      if (!imgSrc) {
+        if (toGroup) shareOrderStatusToWaGroup(orderId);
+        else triggerOrderWhatsApp(orderId, phoneNumber);
+        return;
+      }
+      try {
+        const resp = await fetch(imgSrc);
+        const blob = await resp.blob();
+        const safeName = (o.customer || 'order').replace(/[^\w\u0600-\u06FF_-]+/g, '_');
+        const file = new File([blob], `waybill_${safeName}.jpg`, { type: blob.type || 'image/jpeg' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          if (!toGroup) {
+            o.waCount = (o.waCount || 0) + 1;
+            saveData();
+            refreshCurrentViews();
+          }
+          await navigator.share({
+            title: toGroup ? `تقرير طرد - ${o.customer || ''}` : `بيانات طرد - ${o.customer || ''}`,
+            text: msgText,
+            files: [file]
+          });
+          return;
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msgText).catch(() => {});
+      }
+      if (toGroup) {
+        shareOrderStatusToWaGroup(orderId);
+      } else {
+        const p = (phoneNumber || o.phone || '').trim();
+        if (p) {
+          o.waCount = (o.waCount || 0) + 1;
+          saveData();
+          refreshCurrentViews();
+          let clean = p.replace(/\D/g, '');
+          if (clean.startsWith('01') && clean.length === 11) clean = '2' + clean;
+          window.open(`https://wa.me/${clean}?text=${encodeURIComponent(msgText)}`, '_blank', 'noopener,noreferrer');
+          showToast('المتصفح لا يرفق الصورة تلقائياً؛ تم نسخ بيانات الأوردر وفتح واتساب العميل');
+        } else {
+          showToast('لا يوجد رقم هاتف للعميل');
+        }
+      }
+    }
+
+    function updateOrderContactStatus(orderId, val) { const o = state.orders.find(x => x.id === orderId); if (!o) return; o.contactStatus = val; saveData(); refreshCurrentViews(); showToast(`حالة التواصل: ${val}`); }
+
+    function openFieldExtraModal(orderId) {
+      const o = state.orders.find(x => x.id === orderId); if (!o) return;
+      state.activeOrderIdForExtra = orderId;
+      document.getElementById('field-extra-subtitle').textContent = `العميل: ${o.customer} (${o.company})`;
+      document.getElementById('field-extra-original-info').textContent = `الهاتف: ${o.phone} | العنوان: ${o.address}`;
+      document.getElementById('extra-phone-input').value = o.extraPhone || '';
+      document.getElementById('extra-note-input').value = o.extraNote || '';
+      document.getElementById('modal-field-extra').classList.remove('hidden');
+    }
+    function saveFieldExtra(e) {
+      e.preventDefault();
+      const o = state.orders.find(x => x.id === state.activeOrderIdForExtra); if (!o) return;
+      o.extraPhone = document.getElementById('extra-phone-input').value.trim();
+      o.extraNote = document.getElementById('extra-note-input').value.trim();
+      saveData(); closeModal('modal-field-extra'); refreshCurrentViews(); showToast('تم حفظ الإضافة الميدانية ✓');
+    }
+
+    /* السلال */
+    function openNewBasketModal() { document.getElementById('basket-name-input').value = ''; document.getElementById('modal-new-basket').classList.remove('hidden'); }
+    function handleCreateBasket(e) {
+      e.preventDefault();
+      const name = document.getElementById('basket-name-input').value.trim(); if (!name) return;
+      const b = { id: 'bsk_' + Date.now(), name, createdAt: Date.now() };
+      state.baskets.push(b); state.selectedBasketId = b.id; state.showAllBaskets = false;
+      saveData(); closeModal('modal-new-basket'); renderBaskets(); showToast(`تم إنشاء سلة "${name}" ✓`);
+    }
+    function selectSingleBasket(id) { state.selectedBasketId = id; state.showAllBaskets = false; renderBaskets(); }
+    function toggleAllBasketsMode() { state.showAllBaskets = !state.showAllBaskets; renderBaskets(); }
+    function removeBasketNow(id) {
+      state.baskets = state.baskets.filter(b => b.id !== id);
+      state.orders.forEach(o => { if (o.basketId === id) o.basketId = null; });
+      if (state.selectedBasketId === id) state.selectedBasketId = state.baskets[0]?.id || null;
+      saveData(); renderBaskets();
+    }
+    function deleteBasket(id) {
+      const b = state.baskets.find(x => x.id === id); if (!b) return;
+      openConfirm(`هل تريد إزالة سلة "${b.name}" وإرجاع طرودها لغير مُسكّنة؟`, () => removeBasketNow(id));
+    }
+    function openAssignOrdersModal(basketId) {
+      const b = state.baskets.find(x => x.id === basketId); if (!b) return;
+      state.activeBasketIdForAssign = basketId;
+      document.getElementById('assign-modal-basket-name').textContent = `السلة: ${b.name}`;
+      const unassigned = state.orders.filter(o => o.stage === 'approved' && !isOutOfFieldWork(o.status) && !o.basketId);
+      document.getElementById('unassigned-orders-list').innerHTML = unassigned.length ? unassigned.map(o => `<label style="display:flex;gap:0.6rem;padding:0.65rem;border-radius:0.75rem;border:1px solid #e2e8f0;"><input type="checkbox" value="${escapeHtml(o.id)}" class="bulk-assign-cb"><div style="flex:1;font-size:0.75rem;"><div class="flex-between font-bold"><span>${escapeHtml(o.customer)}</span><span>${escapeHtml(o.company)}</span></div><div class="text-muted">${escapeHtml(o.address)}</div></div></label>`).join('') : `<div class="empty-box">لا توجد أوردرات غير مُسكّنة.</div>`;
+      document.getElementById('modal-assign-orders').classList.remove('hidden');
+    }
+    function confirmBulkAssignToBasket() {
+      document.querySelectorAll('.bulk-assign-cb:checked').forEach(cb => { const o = state.orders.find(x => x.id === cb.value); if (o && !isOutOfFieldWork(o.status)) o.basketId = state.activeBasketIdForAssign; });
+      saveData(); closeModal('modal-assign-orders'); renderBaskets(); showToast('تمت الإضافة للسلة ✓');
+    }
+    function removeOrderFromBasket(id) { const o = state.orders.find(x => x.id === id); if (o) { o.basketId = null; saveData(); refreshCurrentViews(); } }
+    function openSingleAssignModal(orderId) {
+      const o = state.orders.find(x => x.id === orderId); if (!o || isOutOfFieldWork(o.status)) return;
+      state.activeOrderIdForSingleAssign = orderId;
+      document.getElementById('single-assign-customer').textContent = `العميل: ${o.customer} (${o.company})`;
+      document.getElementById('inline-new-basket-name').value = '';
+      document.getElementById('single-assign-select').innerHTML = `<option value="">-- بدون سلة --</option>` + state.baskets.map(b => `<option value="${escapeHtml(b.id)}" ${o.basketId === b.id ? 'selected' : ''}>${escapeHtml(b.name)}</option>`).join('');
+      document.getElementById('modal-single-assign').classList.remove('hidden');
+    }
+    function createAndAssignInlineBasket() {
+      const name = document.getElementById('inline-new-basket-name').value.trim(); if (!name) return;
+      const b = { id: 'bsk_' + Date.now(), name, createdAt: Date.now() };
+      state.baskets.push(b); state.selectedBasketId = b.id; state.showAllBaskets = false;
+      const o = state.orders.find(x => x.id === state.activeOrderIdForSingleAssign); if (o) o.basketId = b.id;
+      saveData(); closeModal('modal-single-assign'); refreshCurrentViews();
+    }
+    function confirmSingleAssign() {
+      const o = state.orders.find(x => x.id === state.activeOrderIdForSingleAssign); if (!o) return;
+      const val = document.getElementById('single-assign-select').value;
+      o.basketId = val || null; if (val) { state.selectedBasketId = val; state.showAllBaskets = false; }
+      saveData(); closeModal('modal-single-assign'); refreshCurrentViews();
+    }
+
+    function renderBaskets() {
+      const barWrap = document.getElementById('baskets-horizontal-bar-wrap'), stripEl = document.getElementById('baskets-horizontal-strip'), container = document.getElementById('baskets-container');
+      if (!container) return;
+      if (!state.baskets.length) { barWrap.classList.add('hidden'); container.innerHTML = `<div class="empty-box">السلال مُصفّرة حالياً.</div>`; return; }
+      if (!state.baskets.some(b => b.id === state.selectedBasketId)) state.selectedBasketId = state.baskets[0].id;
+      barWrap.classList.remove('hidden');
+      stripEl.innerHTML = state.baskets.map(b => {
+        const cnt = state.orders.filter(o => o.stage === 'approved' && !isOutOfFieldWork(o.status) && o.basketId === b.id).length;
+        return `<button type="button" onclick="selectSingleBasket('${escapeHtml(b.id)}')" class="basket-pill ${!state.showAllBaskets && state.selectedBasketId === b.id ? 'active' : ''}"><span>🧺 ${escapeHtml(b.name)}</span><span class="basket-pill-count">${cnt}</span></button>`;
+      }).join('');
+      const list = state.showAllBaskets ? state.baskets : state.baskets.filter(b => b.id === state.selectedBasketId);
+      container.innerHTML = list.map(basket => {
+        const orders = state.orders.filter(o => o.stage === 'approved' && !isOutOfFieldWork(o.status) && o.basketId === basket.id);
+        const total = orders.reduce((s, o) => s + (parseFloat(o.amount) || 0), 0);
+        return `<div class="basket-card"><div class="basket-header"><div><h3 class="font-extrabold text-sm">🧺 ${escapeHtml(basket.name)} <span class="badge badge-emerald">${orders.length} طرد</span></h3><div class="text-xs mt-1" style="color:#cbd5e1;">الإجمالي: <strong style="color:#6ee7b7;">${total.toLocaleString()} ج.م</strong></div></div><div class="flex-wrap-gap"><button type="button" onclick="openBasketWakeupModal('${escapeHtml(basket.id)}')" class="btn btn-xs btn-amber">🔔 تنبيه</button><button type="button" onclick="openAssignOrdersModal('${escapeHtml(basket.id)}')" class="btn btn-xs btn-green">+ إدخال</button><button type="button" onclick="deleteBasket('${escapeHtml(basket.id)}')" class="btn btn-xs btn-danger">🗑️ إزالة</button></div></div><div>${orders.length ? orders.map(o => `<div class="basket-order-item"><div class="flex-between" style="align-items:flex-start;"><div style="flex:1;"><div class="flex-wrap-gap"><span class="badge badge-blue">${escapeHtml(o.company)}</span><span class="font-extrabold text-sm">${escapeHtml(o.customer)}</span><span class="badge badge-emerald">${escapeHtml(o.amount)} ج.م</span></div><div class="text-xs text-muted mt-1">📍 ${escapeHtml(o.address)}</div>${o.extraNote ? `<div class="extra-note-box">✨ ${escapeHtml(o.extraNote)}</div>` : ''}${o.fieldImageData ? `<span onclick="openImagePreview('${escapeHtml(o.id)}',true)" class="field-photo-badge">🟣 صورة ميدانية</span>` : ''}</div><button type="button" onclick="removeOrderFromBasket('${escapeHtml(o.id)}')" class="btn btn-xs btn-soft-red">إخراج</button></div><div class="flex-wrap-gap"><button type="button" onclick="triggerOrderCall('${escapeHtml(o.id)}','${escapeHtml(o.phone)}')" class="btn btn-xs btn-blue">📞 ${escapeHtml(o.phone)} <span class="badge-count">${o.callCount||0}</span></button><button type="button" onclick="triggerOrderWhatsApp('${escapeHtml(o.id)}','${escapeHtml(o.phone)}')" class="btn btn-xs btn-green">💬 عميل <span class="badge-count">${o.waCount||0}</span></button><button type="button" onclick="triggerOrderPhotoUpload('${escapeHtml(o.id)}','field')" class="btn btn-xs btn-soft-fuchsia">🟣 صورة ميدانية</button><button type="button" onclick="openFieldExtraModal('${escapeHtml(o.id)}')" class="btn btn-xs btn-soft-fuchsia">✍️ إضافة</button></div><div class="form-grid-2"><select onchange="updateOrderContactStatus('${escapeHtml(o.id)}',this.value)" class="${getContactSelectClass(o.contactStatus)}" style="font-size:0.72rem;font-weight:700;padding:0.35rem;">${CONTACT_STATUSES.map(cs => `<option value="${escapeHtml(cs)}" ${o.contactStatus===cs?'selected':''}>تواصل: ${escapeHtml(cs)}</option>`).join('')}</select><select onchange="updateOrderStatus('${escapeHtml(o.id)}',this.value)" class="${getStatusBadgeClass(o.status)}" style="font-size:0.72rem;font-weight:700;padding:0.35rem;">${getStatusSelectOptionsHtml(o.status,'حالة الطرد:')}</select></div></div>`).join('') : `<div class="empty-box" style="border:none;border-radius:0;">السلة فارغة.</div>`}</div></div>`;
+      }).join('');
+    }
+
+    /* حالات الجدول */
+    function getStatusBadgeClass(s) {
+      return { 'تسليم كامل':'st-delivered','تسليم جزئي':'st-partial','رفض + دفع شحن':'st-refusal-ship','رفض ورفض':'st-refusal-both','مرتجع':'st-returned','مؤجل':'st-postponed','ملغي':'st-cancelled' }[s] || 'st-working';
+    }
+    function getContactSelectClass(cs) {
+      if (!cs || cs === 'لم يتم التواصل بعد') return 'ct-default';
+      if (cs.startsWith('نجح')) return 'ct-success';
+      if (cs.includes('بيكنسل') || cs.includes('لا يرد على الهاتف أو الواتس')) return 'ct-danger';
+      return 'ct-warn';
+    }
+    function applyStatusChangeDirectly(id, st) {
+      const o = state.orders.find(x => x.id === id); if (!o) return;
+      o.status = st;
+      if (st === 'تسليم كامل') { o.partialCollected = null; o.refusalShippingPaid = null; }
+      else if (st === 'رفض ورفض') o.refusalShippingPaid = 0;
+      if (isOutOfFieldWork(st)) o.basketId = null;
+      saveData(); refreshCurrentViews(); showToast(`تم تحديث الحالة إلى "${st}"`);
+    }
+    function updateOrderStatus(id, st) {
+      const o = state.orders.find(x => x.id === id); if (!o) return;
+      if (st === 'تسليم كامل') { state.pendingFullDeliveryOrderId = id; document.getElementById('confirm-delivery-question').textContent = `تأكيد تسلم مبلغ ${o.amount || 0} ج.م؟`; document.getElementById('confirm-delivery-sub').textContent = `${o.customer} - ${o.company}`; document.getElementById('modal-confirm-delivery').classList.remove('hidden'); return; }
+      if (st === 'تسليم جزئي') { state.activeOrderIdForPartial = id; document.getElementById('partial-customer-label').textContent = `${o.customer} (${o.company})`; document.getElementById('partial-total-amount').textContent = `${o.amount} ج.م`; document.getElementById('partial-collected-input').value = o.partialCollected ?? ''; document.getElementById('partial-returned-note').value = o.partialReturnedNote || ''; document.getElementById('modal-partial-delivery').classList.remove('hidden'); return; }
+      if (st === 'رفض + دفع شحن') { state.activeOrderIdForRefusalShipping = id; document.getElementById('refusal-shipping-customer').textContent = `${o.customer} (${o.company})`; document.getElementById('refusal-order-total').textContent = `${o.amount} ج.م`; document.getElementById('refusal-shipping-input').value = o.refusalShippingPaid ?? ''; document.getElementById('modal-refusal-shipping').classList.remove('hidden'); return; }
+      applyStatusChangeDirectly(id, st);
+    }
+    function confirmFullDelivery() { const id = state.pendingFullDeliveryOrderId; state.pendingFullDeliveryOrderId = null; closeModal('modal-confirm-delivery'); if (id) applyStatusChangeDirectly(id, 'تسليم كامل'); }
+    function cancelDeliveryConfirmation() { state.pendingFullDeliveryOrderId = null; closeModal('modal-confirm-delivery'); refreshCurrentViews(); }
+    function confirmPartialDelivery(e) { e.preventDefault(); const o = state.orders.find(x => x.id === state.activeOrderIdForPartial); if (!o) return; o.status = 'تسليم جزئي'; o.basketId = null; o.partialCollected = parseFloat(document.getElementById('partial-collected-input').value) || 0; o.partialReturnedNote = document.getElementById('partial-returned-note').value.trim(); saveData(); closeModal('modal-partial-delivery'); refreshCurrentViews(); }
+    function cancelPartialDelivery() { state.activeOrderIdForPartial = null; closeModal('modal-partial-delivery'); refreshCurrentViews(); }
+    function confirmRefusalShipping(e) { e.preventDefault(); const o = state.orders.find(x => x.id === state.activeOrderIdForRefusalShipping); if (!o) return; o.status = 'رفض + دفع شحن'; o.basketId = null; o.refusalShippingPaid = parseFloat(document.getElementById('refusal-shipping-input').value) || 0; saveData(); closeModal('modal-refusal-shipping'); refreshCurrentViews(); }
+    function cancelRefusalShipping() { state.activeOrderIdForRefusalShipping = null; closeModal('modal-refusal-shipping'); refreshCurrentViews(); }
+    function deleteOrder(id) { openConfirm('حذف هذا الأوردر نهائياً؟', () => { state.orders = state.orders.filter(x => x.id !== id); saveData(); renderCompanies(); refreshCurrentViews(); }); }
+
+    function renderOrdersTable() {
+      const compSel = document.getElementById('filter-company');
+      if (compSel) {
+        const cur = compSel.value;
+        compSel.innerHTML = `<option value="ALL">كل الشركات</option>` + state.companies.map(c => `<option value="${escapeHtml(c.name)}" ${cur === c.name ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
+      }
+      const working = state.orders.filter(o => o.stage === 'approved' && !isOutOfFieldWork(o.status));
+      const finished = state.orders.filter(o => o.stage === 'approved' && isOutOfFieldWork(o.status));
+      const review = state.orders.filter(o => o.stage === 'pending_review');
+      document.getElementById('count-subtab-working').textContent = working.length;
+      document.getElementById('count-subtab-delivered').textContent = finished.length;
+      document.getElementById('count-subtab-review').textContent = review.length;
+      ['working', 'delivered', 'review'].forEach(t => document.getElementById(`orders-subtab-${t}`).className = state.ordersSubTab === t ? 'subtab-btn active' : 'subtab-btn');
+
+      if (state.ordersSubTab === 'review') {
+        document.getElementById('orders-filters-bar').classList.add('hidden');
+        document.getElementById('orders-main-table-card').classList.add('hidden');
+        document.getElementById('orders-review-subview').classList.remove('hidden');
+        document.getElementById('orders-tab-review-list').innerHTML = review.length ? review.map((o, i) => renderPendingOrderCardHtml(o, i)).join('') : `<div class="empty-box">لا توجد أوردرات تحت المراجعة.</div>`;
+        return;
+      }
+      document.getElementById('orders-filters-bar').classList.remove('hidden');
+      document.getElementById('orders-main-table-card').classList.remove('hidden');
+      document.getElementById('orders-review-subview').classList.add('hidden');
+
+      const q = (document.getElementById('search-orders')?.value || '').trim().toLowerCase();
+      const sc = compSel?.value || 'ALL', ss = document.getElementById('filter-status')?.value || 'ALL', sk = document.getElementById('filter-contact')?.value || 'ALL', sb = document.getElementById('sort-orders')?.value || 'newest';
+      let filtered = state.orders.filter(o => {
+        if (o.stage !== 'approved') return false;
+        if (state.ordersSubTab === 'working' && isOutOfFieldWork(o.status)) return false;
+        if (state.ordersSubTab === 'delivered' && !isOutOfFieldWork(o.status)) return false;
+        if (sc !== 'ALL' && o.company !== sc) return false;
+        if (ss !== 'ALL' && o.status !== ss) return false;
+        if (sk !== 'ALL' && o.contactStatus !== sk) return false;
+        if (q && ![o.customer, o.phone, o.extraPhone, o.company, o.senderName, o.address, String(o.amount)].some(v => (v || '').toLowerCase().includes(q))) return false;
+        return true;
+      });
+      filtered.sort((a, b) => sb === 'oldest' ? (a.createdAt || 0) - (b.createdAt || 0) : sb === 'price_high' ? (parseFloat(b.amount) || 0) - (parseFloat(a.amount) || 0) : sb === 'price_low' ? (parseFloat(a.amount) || 0) - (parseFloat(b.amount) || 0) : (b.createdAt || 0) - (a.createdAt || 0));
+
+      const tbody = document.getElementById('orders-table-body'), emptyMsg = document.getElementById('empty-orders-msg');
+      if (!filtered.length) { tbody.innerHTML = ''; emptyMsg.classList.remove('hidden'); return; }
+      emptyMsg.classList.add('hidden');
+
+      tbody.innerHTML = filtered.map(o => {
+        const basket = state.baskets.find(b => b.id === o.basketId);
+        return `
+          <tr>
+            <td><div class="font-extrabold" style="color:#1e3a8a;">${escapeHtml(o.company)}</div>${o.senderName && o.senderName !== o.company ? `<div class="text-xs text-muted">الراسل: ${escapeHtml(o.senderName)}</div>` : ''}</td>
+            <td style="white-space:nowrap;">
+              <div style="display:flex;flex-direction:column;gap:0.3rem;">
+                ${(o.imageData || o.fieldImageData)
+                  ? `<button type="button" onclick="openImagePreview('${escapeHtml(o.id)}',false)" class="btn btn-xs btn-soft-blue">${o.imageData ? '🖼️ البوليصة' : '🟣 صورة ميدانية'}</button>`
+                  : `<span class="badge badge-amber">بدون بوليصة</span>`}
+                <button type="button" onclick="triggerOrderPhotoUpload('${escapeHtml(o.id)}','waybill')" class="btn btn-xs btn-light">${o.imageData ? '🔄 تحسين صورة' : '+ إضافة صورة للبوليصة'}</button>
+                ${(o.imageData || o.fieldImageData)
+                  ? `<button type="button" onclick="triggerOrderWhatsAppWithImage('${escapeHtml(o.id)}','${escapeHtml(o.phone)}',false)" class="btn btn-xs btn-green">📤 واتساب للعميل</button>`
+                  : ''}
+              </div>
+            </td>
+            <td class="font-extrabold">${escapeHtml(o.customer)}</td>
+            <td>
+              <div class="flex-wrap-gap">
+                <button type="button" onclick="triggerOrderCall('${escapeHtml(o.id)}','${escapeHtml(o.phone)}')" class="btn btn-xs btn-blue">📞 ${escapeHtml(o.phone)} <span class="badge-count">${o.callCount||0}</span></button>
+                <button type="button" onclick="triggerOrderWhatsApp('${escapeHtml(o.id)}','${escapeHtml(o.phone)}')" class="btn btn-xs btn-green">💬 عميل <span class="badge-count">${o.waCount||0}</span></button>
+              </div>
+              <select onchange="updateOrderContactStatus('${escapeHtml(o.id)}',this.value)" class="mt-1 ${getContactSelectClass(o.contactStatus)}" style="font-size:0.68rem;font-weight:700;padding:0.25rem 0.4rem;">${CONTACT_STATUSES.map(cs => `<option value="${escapeHtml(cs)}" ${o.contactStatus===cs?'selected':''}>${escapeHtml(cs)}</option>`).join('')}</select>
+            </td>
+            <td style="max-width:210px;"><div>${escapeHtml(o.address)}</div>${o.extraNote ? `<div class="extra-note-box">✨ ${escapeHtml(o.extraNote)}</div>` : ''}<button type="button" onclick="openFieldExtraModal('${escapeHtml(o.id)}')" class="text-xs font-bold mt-1" style="color:#86198f;text-decoration:underline;">✍️ + إضافة/ملاحظة</button></td>
+            <td style="white-space:nowrap;"><div class="font-extrabold">${escapeHtml(o.amount)} ج.م</div>${o.status==='تسليم جزئي'&&o.partialCollected!==null?`<div class="badge badge-amber mt-1">محصّل: ${escapeHtml(o.partialCollected)} ج.م</div>`:''}${o.status==='رفض + دفع شحن'?`<div class="badge mt-1" style="background:#ffedd5;color:#7c2d12;">شحن: ${escapeHtml(o.refusalShippingPaid||0)} ج.م</div>`:''}</td>
+            <td style="white-space:nowrap;"><select onchange="updateOrderStatus('${escapeHtml(o.id)}',this.value)" class="${getStatusBadgeClass(o.status)}" style="font-size:0.72rem;font-weight:700;padding:0.3rem 0.45rem;">${getStatusSelectOptionsHtml(o.status)}</select></td>
+            <td class="text-center" style="white-space:nowrap;">
+              <div style="display:flex;flex-direction:column;align-items:center;gap:0.25rem;">
+                ${isOutOfFieldWork(o.status) ? `<span class="badge" style="background:#f1f5f9;color:#475569;">خارج السلة</span>` : `<button type="button" onclick="openSingleAssignModal('${escapeHtml(o.id)}')" class="btn btn-xs ${basket?'btn-soft-emerald':'btn-soft-blue'}">🧺 ${basket?escapeHtml(basket.name):'+ سلة'}</button>`}
+                <button type="button" onclick="deleteOrder('${escapeHtml(o.id)}')" class="text-xs font-bold" style="color:#dc2626;">حذف</button>
+              </div>
+            </td>
+            <td class="text-center" style="white-space:nowrap;">
+              <div style="display:flex;flex-direction:column;align-items:center;gap:0.28rem;">
+                ${(o.imageData || o.fieldImageData)
+                  ? `<button type="button" onclick="triggerOrderWhatsAppWithImage('${escapeHtml(o.id)}','',true)" class="btn btn-xs btn-purple">🖼️ صورة + تقرير</button>`
+                  : ''}
+                <button type="button" onclick="shareOrderStatusToWaGroup('${escapeHtml(o.id)}')" class="btn btn-xs btn-indigo">📋 تقرير فقط</button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function openOrderInCompanyReports(companyName) {
+      document.getElementById('cr-company').value = companyName || 'ALL';
+      switchTab('company-reports');
+    }
+
+    /* الحسابات والعمولات */
+    function getCollectedAmountForOrder(o) {
+      if (o.status === 'تسليم كامل') return parseFloat(o.amount) || 0;
+      if (o.status === 'تسليم جزئي') return parseFloat(o.partialCollected) || 0;
+      if (o.status === 'رفض + دفع شحن') return parseFloat(o.refusalShippingPaid) || 0;
+      return 0;
+    }
+
+    function onReportCompanyChange() {
+      const name = document.getElementById('report-company-select').value;
+      const comp = state.companies.find(c => c.name === name);
+      document.getElementById('report-commission-value').value = comp ? (comp.commissionValue || 0) : 0;
+      document.getElementById('report-count-refusal-both').checked = comp ? Boolean(comp.countRefusalBoth) : false;
+      renderReports();
+    }
+
+    function onReportCommissionChange() {
+      const name = document.getElementById('report-company-select').value;
+      const val = parseFloat(document.getElementById('report-commission-value').value) || 0;
+      const countRefBoth = document.getElementById('report-count-refusal-both').checked;
+      if (name !== 'ALL') {
+        const comp = state.companies.find(c => c.name === name);
+        if (comp) { comp.commissionValue = val; comp.countRefusalBoth = countRefBoth; saveData(); }
+      }
+      renderReports();
+    }
+
+    function computeCompanyFinancials(companyOrders, commVal, countRefusalBoth = false) {
+      const deliveredFull = companyOrders.filter(o => o.status === 'تسليم كامل').length;
+      const deliveredPartial = companyOrders.filter(o => o.status === 'تسليم جزئي').length;
+      const refusalPaidShipping = companyOrders.filter(o => o.status === 'رفض + دفع شحن').length;
+      const refusalBoth = companyOrders.filter(o => o.status === 'رفض ورفض').length;
+      const returnedCount = companyOrders.filter(o => o.status === 'مرتجع').length;
+      const postponedCount = companyOrders.filter(o => o.status === 'مؤجل').length;
+      const cancelledCount = companyOrders.filter(o => o.status === 'ملغي').length;
+      const inProgressCount = companyOrders.filter(o => o.status === 'قيد العمل').length;
+      const totalCollected = companyOrders.reduce((s, o) => s + getCollectedAmountForOrder(o), 0);
+
+      // الحالات الثلاث الأولى تُحسب تلقائياً، و«رفض ورفض» حسب الاختيار
+      const chargeableCount = deliveredFull + deliveredPartial + refusalPaidShipping + (countRefusalBoth ? refusalBoth : 0);
+      const commissionAmount = chargeableCount * (parseFloat(commVal) || 0);
+
+      return {
+        totalOrdersCount: companyOrders.length,
+        deliveredFullCount: deliveredFull, deliveredPartialCount: deliveredPartial,
+        refusalPaidShippingCount: refusalPaidShipping, refusalBothCount: refusalBoth,
+        deliveredCount: deliveredFull + deliveredPartial,
+        chargeableCount, returnedCount, postponedCount, cancelledCount, inProgressCount,
+        totalCollected, commissionAmount, netToCompany: totalCollected - commissionAmount
+      };
+    }
+
+    function renderReports() {
+      const sel = document.getElementById('report-company-select');
+      if (sel) {
+        const prev = sel.value;
+        sel.innerHTML = `<option value="ALL">جميع الشركات (ملخص عام)</option>` + state.companies.map(c => `<option value="${escapeHtml(c.name)}" ${prev===c.name?'selected':''}>${escapeHtml(c.name)}</option>`).join('');
+      }
+      const container = document.getElementById('reports-container');
+      const approved = state.orders.filter(o => o.stage === 'approved');
+      if (!approved.length) { container.innerHTML = `<div class="empty-box">لا توجد أوردرات معتمدة.</div>`; return; }
+      const selectedCompany = sel?.value || 'ALL';
+      const compObj = state.companies.find(c => c.name === selectedCompany);
+      const commVal = parseFloat(document.getElementById('report-commission-value')?.value) || (compObj?.commissionValue || 0);
+      const countRefBoth = document.getElementById('report-count-refusal-both')?.checked ?? Boolean(compObj?.countRefusalBoth);
+      const target = selectedCompany === 'ALL' ? approved : approved.filter(o => o.company === selectedCompany);
+      const fin = computeCompanyFinancials(target, commVal, countRefBoth);
+
+      container.innerHTML = `
+        <div class="card-dark section-stack">
+          <div class="flex-between"><span class="font-extrabold text-sm">${selectedCompany==='ALL'?'ملخص الحساب العام':'تصفية: '+escapeHtml(selectedCompany)}</span><span class="text-xs">الطرود المحسوبة في العمولة: ${fin.chargeableCount}</span></div>
+          <div class="stats-grid">
+            <div class="stat-box"><div class="stat-label" style="color:#6ee7b7;">المحصّل</div><div class="stat-val" style="font-size:1rem;">${fin.totalCollected.toLocaleString()} ج.م</div></div>
+            <div class="stat-box"><div class="stat-label amber">العمولة</div><div class="stat-val amber" style="font-size:1rem;">${fin.commissionAmount.toLocaleString()} ج.م</div></div>
+            <div class="stat-box" style="background:rgba(49,46,129,0.85);"><div class="stat-label blue">الصافي</div><div class="stat-val" style="color:#34d399;font-size:1rem;">${fin.netToCompany.toLocaleString()} ج.م</div></div>
+          </div>
+        </div>`;
+    }
+
+    function exportCompanyExcelReport() {
+      const selectedCompany = document.getElementById('report-company-select')?.value || 'ALL';
+      const approved = state.orders.filter(o => o.stage === 'approved' && (selectedCompany === 'ALL' || o.company === selectedCompany));
+      if (!approved.length) { showToast('لا توجد بيانات للتصدير'); return; }
+      const notes = (document.getElementById('report-notes-input')?.value || '').trim();
+      const headers = ['م', 'الشركة', 'العميل', 'الهاتف', 'العنوان', 'قيمة الطرد', 'المحصّل', 'الحالة', 'الملاحظات'];
+      const rows = approved.map((o, i) => [
+        i + 1, o.company, o.customer, o.phone, o.address, o.amount, getCollectedAmountForOrder(o), o.status,
+        [o.extraNote, o.partialReturnedNote, notes].filter(Boolean).join(' | ')
+      ]);
+      const csv = '\uFEFF' + [headers, ...rows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = `تصفية_${selectedCompany}_${new Date().toISOString().slice(0,10)}.csv`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      showToast('تم تصدير ملف Excel/CSV مع الملاحظات ✓');
+    }
+
+    function generateCompanyPdfReport() {
+      const selectedCompany = document.getElementById('report-company-select')?.value || 'ALL';
+      const approved = state.orders.filter(o => o.stage === 'approved' && (selectedCompany === 'ALL' || o.company === selectedCompany));
+      if (!approved.length) { showToast('لا توجد أوردرات'); return; }
+      const compObj = state.companies.find(c => c.name === selectedCompany);
+      const commVal = parseFloat(document.getElementById('report-commission-value')?.value) || 0;
+      const countRefBoth = document.getElementById('report-count-refusal-both')?.checked || false;
+      const fin = computeCompanyFinancials(approved, commVal, countRefBoth);
+      const notes = (document.getElementById('report-notes-input')?.value || '').trim();
+      const win = window.open('', '_blank'); if (!win) return;
+      win.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><style>body{font-family:Tahoma,Arial,sans-serif;padding:20px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #cbd5e1;padding:6px;text-align:right}th{background:#0f172a;color:#fff}</style></head><body><h2>تصفية حساب: ${escapeHtml(selectedCompany)}</h2><table><thead><tr><th>م</th><th>العميل</th><th>الهاتف</th><th>العنوان</th><th>المبلغ</th><th>المحصّل</th><th>الحالة</th><th>الملاحظات</th></tr></thead><tbody>${approved.map((o,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(o.customer)}</td><td>${escapeHtml(o.phone)}</td><td>${escapeHtml(o.address)}</td><td>${escapeHtml(o.amount)}</td><td>${getCollectedAmountForOrder(o)}</td><td>${escapeHtml(o.status)}</td><td>${escapeHtml([o.extraNote,o.partialReturnedNote].filter(Boolean).join(' | '))}</td></tr>`).join('')}</tbody></table><p><strong>المحصّل:</strong> ${fin.totalCollected} | <strong>العمولة:</strong> ${fin.commissionAmount} | <strong>الصافي:</strong> ${fin.netToCompany}</p><p><strong>ملاحظات:</strong> ${escapeHtml(notes || 'لا توجد')}</p></body></html>`);
+      win.document.close();
+    }
+
+    /* البند الخامس المستقل: التقارير المرسلة للشركات */
+    function getFilteredCompanyReportOrders() {
+      const comp = document.getElementById('cr-company')?.value || 'ALL';
+      const st = document.getElementById('cr-status')?.value || 'ALL';
+      const ct = document.getElementById('cr-contact')?.value || 'ALL';
+      return state.orders.filter(o => {
+        if (o.stage !== 'approved') return false;
+        if (comp !== 'ALL' && o.company !== comp) return false;
+        if (state.companyReportPreset === 'DELIVERED') { if (!isDeliveredStatus(o.status)) return false; }
+        else if (state.companyReportPreset !== 'ALL' && o.status !== state.companyReportPreset) return false;
+        if (st !== 'ALL' && o.status !== st) return false;
+        if (ct !== 'ALL' && o.contactStatus !== ct) return false;
+        return true;
+      });
+    }
+
+    function applyCompanyReportPreset(preset) {
+      state.companyReportPreset = preset;
+      renderCompanyReportsView();
+    }
+
+    function buildCompanyWhatsAppStackedReport(orders) {
+      const comp = document.getElementById('cr-company')?.value || 'كل الشركات';
+      const st = document.getElementById('cr-status')?.value || 'ALL';
+      const presetLabel = state.companyReportPreset === 'DELIVERED'
+        ? 'التسليمات (كامل/جزئي/شحن)'
+        : (state.companyReportPreset !== 'ALL' ? state.companyReportPreset : (st !== 'ALL' ? st : 'الكل'));
+      if (!orders.length) return `لا توجد أوردرات مطابقة للفلاتر (${comp}).`;
+      const blocks = orders.map((o, i) => {
+        const header = `🔹 *أوردر رقم (${i + 1})*`;
+        return `${header}\n${buildFullOrderGroupReport(o)}`;
+      });
+      return `📋 *تقرير حالة أوردرات - ${comp}*\n🏷️ *الفلتر:* ${presetLabel}\n📦 *العدد:* ${orders.length}\n════════════════\n\n` + blocks.join('\n\n');
+    }
+
+    function renderCompanyReportsView() {
+      const sel = document.getElementById('cr-company');
+      if (sel) {
+        const prev = sel.value;
+        sel.innerHTML = `<option value="ALL">كل الشركات</option>` + state.companies.map(c => `<option value="${escapeHtml(c.name)}" ${prev===c.name?'selected':''}>${escapeHtml(c.name)}</option>`).join('');
+      }
+      const orders = getFilteredCompanyReportOrders();
+      const preview = document.getElementById('cr-wa-preview');
+      if (preview) preview.textContent = buildCompanyWhatsAppStackedReport(orders);
+    }
+
+    function sendCompanyWhatsAppReport() {
+      const txt = buildCompanyWhatsAppStackedReport(getFilteredCompanyReportOrders());
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {});
+      window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank', 'noopener,noreferrer');
+    }
+    function copyCompanyWhatsAppReport() {
+      const txt = buildCompanyWhatsAppStackedReport(getFilteredCompanyReportOrders());
+      navigator.clipboard?.writeText(txt).then(() => showToast('تم نسخ التقرير ✓'));
+    }
+    function exportCompanyStatusExcel() {
+      const orders = getFilteredCompanyReportOrders();
+      if (!orders.length) { showToast('لا توجد أوردرات'); return; }
+      const headers = ['م', 'الشركة', 'العميل', 'الهاتف', 'العنوان', 'المبلغ', 'حالة الطرد', 'حالة التواصل', 'الملاحظات'];
+      const rows = orders.map((o, i) => [i + 1, o.company, o.customer, o.phone, o.address, o.amount, o.status, o.contactStatus, [o.extraNote, o.partialReturnedNote].filter(Boolean).join(' | ')]);
+      const csv = '\uFEFF' + [headers, ...rows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `تقرير_حالات_${new Date().toISOString().slice(0,10)}.csv`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    }
+    function exportCompanyStatusPdf() {
+      const orders = getFilteredCompanyReportOrders();
+      if (!orders.length) { showToast('لا توجد أوردرات'); return; }
+      const withImgs = document.getElementById('cr-include-images')?.checked;
+      const win = window.open('', '_blank'); if (!win) return;
+      win.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><style>body{font-family:Tahoma,Arial,sans-serif;padding:20px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #cbd5e1;padding:6px;text-align:right}th{background:#0f172a;color:#fff}img{max-width:110px;border-radius:6px;display:block;margin-top:4px}</style></head><body><h2>تقرير حالة الأوردرات (${orders.length})</h2><table><thead><tr><th>م</th><th>الشركة</th><th>العميل</th><th>الهاتف</th><th>المبلغ</th><th>الحالة</th><th>التواصل</th>${withImgs?'<th>الصور</th>':''}</tr></thead><tbody>${orders.map((o,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(o.company)}</td><td>${escapeHtml(o.customer)}</td><td>${escapeHtml(o.phone)}</td><td>${escapeHtml(o.amount)}</td><td>${escapeHtml(o.status)}</td><td>${escapeHtml(o.contactStatus)}</td>${withImgs?`<td>${o.imageData?`<img src="${o.imageData}">`:''}${o.fieldImageData?`<img src="${o.fieldImageData}" style="border:2px solid #9333ea;">`:''}</td>`:''}</tr>`).join('')}</tbody></table></body></html>`);
+      win.document.close();
+    }
+
+    function refreshCurrentViews() { renderBaskets(); renderOrdersTable(); renderReports(); renderCompanyReportsView(); }
+    function renderAll() { updateTopStats(); renderCompanies(); renderBaskets(); renderOrdersTable(); renderReports(); renderCompanyReportsView(); }
+
+    setupPwaEnvironment();
+    loadData();
+    renderAll();
+  </script>
+</body>
+</html>
